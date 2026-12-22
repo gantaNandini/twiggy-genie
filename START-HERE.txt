@@ -1,0 +1,166 @@
+TWIGGY GENIE V6.1  /  GROQ AI FOR WINDOWS
+
+1. Stop V6 with Ctrl+C. Right-click the new ZIP and choose Extract All.
+   Use a new folder. Open Twiggy-v6.1, the folder containing app.py.
+   First run needs internet and Python 3.10 to 3.12. 3.10.11 is fine.
+   This starts a new demo database. See the upgrade notes below before
+   launching if you need to migrate an existing V6 registered account.
+
+   Already verified Groq with V4, V5 or V6 on this Windows account? Double-click
+   START-WINDOWS.cmd. It can use the same saved key. Go to step 4.
+   To use local mode only, open the same launcher and leave AI off.
+
+2. Sign in at https://console.groq.com/keys and use the Free plan.
+   Click Create API Key, name it twiggy-genie and copy the key privately.
+   Check your account limits at https://console.groq.com/settings/limits
+   Do not paste the key into a chat, screenshot, source file or GitHub.
+
+3. Double-click SETUP-AI.cmd. Wait for package installation. Paste only
+   in the local masked prompt with Ctrl+V and click OK. If the prompt is
+   in the terminal the characters are hidden. Paste and press Enter.
+   Expect GROQ VERIFIED and the model name. This uses one real sample
+   request. The verified key is saved for your Windows account via DPAPI,
+   outside this folder. Setup starts the server and opens the app.
+   Leave its terminal open. Use the URL it prints if Chrome does not open.
+
+4. Set important allergies, city and diet in Preferences. Switch on Groq AI
+   above the message box. The default profile is vegetarian in Bengaluru.
+   Try "It's raining. I'd love a comforting vegetarian breakfast under 350
+   rupees. Can you give me a few options?" Then "Which is quickest?"
+   Look for Groq AI used. Expand How Genie searched for the model name
+   and token count when reported. Browse menus also has Ask Genie when on.
+   Read every cart preview. Purchases and deliveries are simulated.
+
+5. Next time double-click START-WINDOWS.cmd and turn Groq AI on again.
+   CHECK-AI.cmd tests your saved key with one real request without opening
+   the site. CHECK-WINDOWS.cmd runs local checks without Groq requests.
+
+If you see Local fallback, read the reason. A quota error can require a
+wait until the next minute or the next quota reset. For an invalid key,
+stop the server and rerun SETUP-AI.cmd. If the switch is missing make sure
+you opened the NEW address and press Ctrl+F5. Local mode works without a key.
+To disconnect, stop the server, revoke the key in Groq Console and delete
+%LOCALAPPDATA%\TwiggyGenie\v4-groq.dpapi using Windows Explorer.
+
+With Groq AI on, eligible messages, a dish vocabulary and limited context
+(dish names, quantities and previous search filters) go to Groq. Keep personal details out of chat.
+Only this Windows account can use its local saved key via the launcher.
+For a deployment put GROQ_API_KEY in the host's private environment settings.
+The API free plan has limits. Web hosting and storage are separate.
+
+HANDS-FREE TALK IN V6.1
+
+1. Use Chrome. Set your city, diet and allergies before starting.
+2. Click Talk once and allow the microphone. Say "Suggest biryani under 300".
+   Pause and wait for the reply. No Enter key or "send it" is required.
+   The pause timer starts when the browser finalizes speech. Choose 4.5s
+   for longer pauses. The separate mic button keeps a draft for manual Send.
+3. When Listening returns, ask "Which is quickest?" or say "First one".
+   Listen to the full cart review. Say "Yes, place my order" only when
+   ready. For totals above Rs 2000 wait for a second question and then
+   say "Yes, confirm again". Orders are simulated.
+4. Say "Stop listening" or click End voice. Idle timeout is 45 seconds.
+   Replies are in English. Use the microphone language in Preferences
+   for dictation or hands-free input. Recognition depends on your browser.
+5. If voice input fails, check the Chrome site microphone permission and
+   Windows Settings > Privacy & security > Microphone. Keep the tab visible.
+   Use the latest URL shown in the launcher and refresh with Ctrl+F5.
+
+MEAL EDITOR QUICK CHECK
+
+- Choose Hyderabad, Eggetarian, Rs 500 budget, city centre in a test profile.
+  Click the city to edit preferences. This clears the current cart.
+- Type "Suggest a mild egg dish under 200. No meat, no peanuts."
+  Check the lower-cost vegetarian choices. Click Search up to Rs 228, then
+  Why this pick? Your cart should still be empty.
+- Click Edit meal. Change time to 30 minutes and max total to 300.
+  Click Find matches. Reload to check the meal chips.
+- Choose Review. Verify price and delivery details before saying Yes.
+  Once the simulated delivery finishes, try Food memory. You can pause
+  personalization or clear it without deleting purchases.
+- For Hindi and Telugu voice input choose the microphone language in
+  Preferences. Review the transcript and click Send. Replies are English.
+  See README.md for four example requests and limitations.
+
+TRY THE CUSTOMER EXPERIENCE
+
+- Chat history is available from V5 onward. To retain future chats and orders across
+  sessions, create an account BEFORE chatting. Use the person icon. Guest
+  data stays separate. Chats can be reopened or deleted under Chats.
+- In Preferences, choose the city first. Use my current location requires
+  your permission and shares your pin with this app on save. You can leave
+  coordinates blank for the city centre. Saving preferences clears the cart.
+- Try "change the value of my cart" and enter 400. The saved profile ceiling
+  stays in place. Change budget edits just this cart.
+- Open Map for an option. Review, then explicitly confirm the simulated
+  order. The tracker advances every 15 seconds and completes at 60 seconds.
+  Orders opens past purchases and tracking. Real road routing is not used.
+- For V4 migration use a COPY of the database with both versions stopped.
+  Previous registered orders remain accessible after login. Older orders
+  have no saved map. V4 did not store full chat transcripts.
+
+UPGRADING FROM THE PREVIOUS ZIP
+
+1. Stop the old server with Ctrl+C in its terminal. Close the old browser tab.
+2. Extract this ZIP in a NEW folder. Leave the previous version untouched.
+3. Open the folder containing app.py. Double-click START-WINDOWS.cmd.
+   Use the address it prints in Chrome. Press Ctrl+F5 if you see the old page.
+   The green home screen is still here. Type 'evening sncak' to try the new cards.
+4. Click the mic once, allow permission, then say "something spicy".
+   Pause a few seconds, then add "no meat, under one hundred rupees".
+   The words should stay visible. Tap Send when ready. The red square
+   stops listening for editing. Cancel restores your earlier draft.
+   In manual dictation, silence never sends. After 45 seconds without results the draft is kept.
+5. Use the speaker button to mute replies. If recognition is unavailable,
+   click the text box and press Windows + H to use Windows dictation.
+6. Browse menus lists real catalogue options. Set important allergies and
+   dietary rules in Preferences before choosing a dish.
+
+A new extraction starts with a new local demo database. To reuse a registered
+account, stop both servers first. Back up the old database and copy the old
+twiggy.db and matching twiggy.db-wal / twiggy.db-shm files if present into
+the NEW folder BEFORE first launch. Only do this if it contains no database
+you want to keep. Sign in again. Guest sessions are temporary.
+
+TWIGGY GENIE  /  LOCAL MODE AND AUTOMATIC TESTS
+
+1. Right-click the downloaded ZIP and choose Extract All. Use a new folder.
+   Open the folder containing app.py. Python 3.10 or 3.12 must be installed.
+2. Double-click CHECK-WINDOWS.cmd. Allow a few minutes the first time.
+   It creates a private .venv, installs packages and runs checks against a
+   temporary database. Review the summary and local-results.json.
+3. Double-click START-WINDOWS.cmd. Keep the black window open while using
+   the site. If the browser does not open, use the URL printed in the window.
+   Press Ctrl+C in that window to stop. No API key is needed.
+
+Try "Something spicy under 300 in 30 minutes, no peanuts", then "make it two".
+Check the budget rejection. Say "review cart", check the amount and say "yes".
+All orders are simulated. Try "something nice" in a new session for clarification.
+
+If Windows hides extensions, the shortcuts look like START-WINDOWS and
+CHECK-WINDOWS. They are Windows Command Scripts. Inspect them in VS Code.
+If installation fails, check internet access and the Python version. Use a
+short, writable path. Avoid running from inside the ZIP. If a virtual
+environment was moved from another folder, extract again in a fresh folder.
+A missing tests/test_store.py means the project was only partially copied
+or you opened a different folder. Open the folder with app.py AND tests.
+Two library warnings may appear. Check the summary for failures.
+
+MOVING REVIEWED WORK TO AN EXISTING REPOSITORY
+
+- Back up any unfinished work, especially store.py, the README, requirements
+  and your ignore rules. This project contains its own versions of those.
+- Open a second clean extraction if you have already run the app. Copy the
+  project contents into your repository root, beside your existing data folder.
+  Compare overlapping files in VS Code and merge your own notes. Keep your
+  original DEVLOG.md and .git directory. There is no Git history in this ZIP.
+- Never copy .venv, an actual .env file, databases, logs or cache directories.
+  The blank .env.example is safe to share. The included data is the supplied
+  dataset. Keep your existing copy if identical.
+- Run CHECK-WINDOWS.cmd in the repository. In VS Code Source Control, review
+  each diff, stage the files you understand, and commit in your own words.
+  Log the AI assistance, your actual edits, checks, failures and fixes.
+  Keep real dates and credit. None of the shortcuts commit or publish.
+- Read README.md for deployment, then run VERIFY-LIVE.cmd from your PC.
+  Only enter your own deployed root HTTPS URL. It creates simulated orders.
+  See WALKTHROUGH.md for a practice route and final checklist.

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <title>Twiggy Genie · Food assistant</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/experience.css" />
+    <link rel="stylesheet" href="/static/meal.css" />
+    <link rel="icon" href="/static/mark.svg" />
+    <script defer src="/static/voice.js"></script>
+    <script defer src="/static/conversation.js"></script>
+    <script defer src="/static/library.js"></script>
+    <script defer src="/static/delivery.js"></script>
+    <script defer src="/static/meal.js"></script>
+    <script defer src="/static/ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <div class="brand">
+          <img src="/static/mark.svg" width="40" height="40" alt="" />Twiggy
+          <em>Genie</em>
+        </div>
+        <div class="actions">
+          <button id="chats" aria-label="Chat history" title="Chat history">
+            <i data-icon="chats"></i><span>Chats</span>
+          </button>
+          <button id="history" aria-label="Recent orders" title="Recent orders">
+            <i data-icon="history"></i><span>Orders</span>
+          </button>
+          <button id="city" class="flat" aria-label="Delivery location">
+            <i data-icon="pin"></i><span>Bengaluru</span
+            ><i data-icon="down"></i>
+          </button>
+          <button
+            class="round"
+            id="audio"
+            title="Read replies aloud"
+            aria-label="Read replies aloud"
+            data-icon="mute"
+          ></button>
+          <button
+            class="round"
+            id="account"
+            title="Account"
+            aria-label="Account"
+            data-icon="user"
+          ></button>
+          <button id="mobileCart" aria-label="Open cart">
+            <i data-icon="bag"></i><b>0</b>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="chat">
+        <div id="mealStrip" hidden>
+          <div id="mealTags" aria-label="Meal preferences"></div>
+          <button class="link" id="tune">
+            <i data-icon="sliders"></i>Edit meal
+          </button>
+        </div>
+        <div id="feed">
+          <div id="welcome">
+            <div class="eyebrow">
+              <i data-icon="stars"></i><span id="greeting">Welcome</span>
+            </div>
+            <h1>What are you <em>craving?</em></h1>
+            <p>Tell me what you like, what to avoid, and how much to spend.</p>
+            <button id="personalRow" hidden>
+              <i data-icon="history"></i
+              ><span
+                ><b id="personalTitle"></b
+                ><small id="personalText"></small></span
+              ><i data-icon="right"></i>
+            </button>
+            <div class="pickrow">
+              <h2>Ideas to get started</h2>
+              <button id="browse" class="link">
+                Browse menus <i data-icon="right"></i>
+              </button>
+            </div>
+            <div class="prompts">
+              <button data-say="Something spicy under ₹300 in 30 minutes">
+                <img src="/static/food/spicy.jpg" alt="" /><span
+                  >Something spicy<small>Under ₹300 · 30 min</small></span
+                >
+              </button>
+              <button data-say="A light Jain lunch">
+                <img src="/static/food/light.jpg" alt="" /><span
+                  >Light &amp; fresh<small>Jain-friendly picks</small></span
+                >
+              </button>
+              <button data-say="Dessert under ₹150">
+                <img src="/static/food/sweet.jpg" alt="" /><span
+                  >Sweet treats<small>Dessert under ₹150</small></span
+                >
+              </button>
+              <button id="timely">
+                <img src="/static/food/daily.jpg" alt="" /><span
+                  id="timelyText"
+                ></span>
+              </button>
+            </div>
+          </div>
+          <div id="messages" role="log" aria-live="polite"></div>
+        </div>
+        <div class="footer">
+          <label hidden id="modelSwitch">
+            <span
+              ><input id="model" type="checkbox" role="switch" />
+              <b id="providerName">Groq AI</b></span
+            >
+            <small id="providerDisclosure"
+              >Shares your message and search context with Groq</small
+            >
+          </label>
+          <div id="orderActions"></div>
+
+          <div id="shortcuts" hidden>
+            <button id="browseAgain" class="link">
+              <i data-icon="menu"></i> Browse menus</button
+            ><button id="fresh" class="link">
+              <i data-icon="plus"></i> New chat
+            </button>
+          </div>
+          <form id="composer">
+            <div hidden id="talkBar">
+              <span id="talkState" role="status">Voice assistant</span
+              ><select
+                id="pauseLength"
+                aria-label="Wait after I finish speaking"
+                title="Wait after speech"
+              >
+                <option value="1500">1.5s pause</option>
+                <option value="2500" selected>2.5s pause</option>
+                <option value="4500">4.5s pause</option></select
+              ><button type="button" class="link" id="endTalk">
+                End voice
+              </button>
+            </div>
+            <div id="voiceBar" hidden>
+              <span class="wave"><b></b><b></b><b></b><b></b><b></b></span>
+              <span id="voiceStatus" role="status">Listening</span>
+              <button type="button" id="discard">Cancel</button>
+            </div>
+            <div class="entry">
+              <textarea
+                rows="1"
+                id="query"
+                placeholder="Ask for a dish, cuisine or budget…"
+                aria-label="Message Genie"
+                maxlength="1200"
+                spellcheck="true"
+                autocapitalize="sentences"
+                enterkeyhint="send"
+              ></textarea>
+              <button
+                id="talk"
+                type="button"
+                title="Talk hands-free. Pause for a reply."
+                aria-label="Voice assistant"
+                aria-pressed="false"
+              >
+                <i data-icon="wave"></i><span>Talk</span>
+              </button>
+              <button
+                type="button"
+                id="mic"
+                data-icon="mic"
+                title="Dictate a draft and send it yourself"
+                aria-label="Start voice input"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="submit"
+                id="send"
+                title="Send message"
+                aria-label="Send message"
+              >
+                <span>Send</span><i data-icon="send"></i>
+              </button>
+            </div>
+          </form>
+          <small class="hint" id="hint"
+            ><i data-icon="shield"></i> You confirm every order. Deliveries are
+            simulated.</small
+          >
+        </div>
+      </section>
+      <aside id="sidebar">
+        <section class="panel cart">
+          <div class="row">
+            <h2><i data-icon="bag"></i>Your cart <b id="count">0</b></h2>
+            <button id="clear" hidden>Clear</button
+            ><button
+              id="closeCart"
+              data-icon="close"
+              aria-label="Close cart"
+            ></button>
+          </div>
+          <div id="lines"></div>
+          <div id="budget"></div>
+          <button id="invite" hidden class="link">
+            Invite friends to this cart
+          </button>
+        </section>
+        <section class="panel prefs">
+          <div class="row">
+            <h2><i data-icon="sliders"></i>Preferences</h2>
+            <button class="link" id="edit">Edit</button>
+          </div>
+          <div id="tags"></div>
+          <small id="address"></small
+          ><button class="link" id="memory">
+            <i data-icon="history"></i> Food memory</button
+          ><button class="link" id="guestBack" hidden>
+            Return to invitation
+          </button>
+        </section>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button
+          class="round"
+          id="close"
+          data-icon="close"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div id="content"></div>
+      <p id="formError" role="alert"></p>
+    </dialog>
+    <dialog id="routeDialog" aria-labelledby="mapTitle">
+      <div class="row">
+        <h2 id="mapTitle">Delivery map</h2>
+        <button
+          class="round"
+          id="mapClose"
+          aria-label="Close map"
+          data-icon="close"
+        ></button>
+      </div>
+      <div id="routeContent"></div>
+    </dialog>
+    <template id="mealTemplate">
+      <form class="stack" id="mealForm">
+        <small
+          >Search again without changing your saved profile or placing an
+          order.</small
+        >
+        <div class="pair">
+          <label
+            >Max total (₹)<input
+              name="max_total"
+              type="number"
+              min="1"
+              max="100000" /></label
+          ><label
+            >Max time (min)<input
+              name="max_eta"
+              type="number"
+              placeholder="Any"
+              min="1"
+              max="600"
+          /></label>
+        </div>
+        <small id="mealLimit"></small>
+        <div class="pair">
+          <label
+            >Spice<select name="spice">
+              <option value="any">Any heat</option>
+              <option value="mild">Mild · 0–2</option>
+              <option value="medium">Medium · 2–3</option>
+              <option value="spicy">Spicy · 4–5</option>
+            </select></label
+          >
+          <label
+            >Servings<input
+              type="number"
+              name="quantity"
+              min="1"
+              max="50"
+              required
+          /></label>
+        </div>
+        <div class="pair">
+          <label
+            >Diet<select name="diet">
+              <option value="">Profile</option>
+            </select></label
+          ><label
+            >Min rating<input
+              name="min_rating"
+              type="number"
+              min="0"
+              max="5"
+              step="0.1"
+              placeholder="Any"
+          /></label>
+        </div>
+        <label
+          >Search scope<select name="focus">
+            <option value="same">Keep this request</option>
+            <option value="any">Explore other dishes</option>
+            <option value="vegetarian">Vegetarian alternatives</option>
+          </select></label
+        >
+        <fieldset>
+          <legend>Exclude allergens</legend>
+          <div id="mealAllergens"></div>
+        </fieldset>
+        <small
+          >Existing exclusions stay locked in this chat. Saved profile and cart
+          limits still apply.</small
+        >
+        <button type="submit" class="primary">Find matches</button>
+      </form>
+    </template>
+    <template id="profileTemplate"
+      ><form class="stack">
+        <label
+          >Delivery city<select name="city">
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Pune</option>
+            <option>Chennai</option>
+            <option>Hyderabad</option>
+          </select></label
+        >
+        <label
+          >Delivery address<input name="address" required maxlength="160"
+        /></label>
+        <label
+          >Microphone language on this device<select id="speechLanguage">
+            <option value="en-IN">English (India) / Hinglish</option>
+            <option value="te-IN">తెలుగు · Telugu</option>
+            <option value="hi-IN">हिन्दी · Hindi</option>
+          </select></label
+        >
+        <details class="coords">
+          <summary>Delivery coordinates (optional)</summary>
+          <div class="pair">
+            <label
+              >Latitude<input
+                type="number"
+                name="lat"
+                min="-90"
+                max="90"
+                step="any"
+                placeholder="City centre" /></label
+            ><label
+              >Longitude<input
+                type="number"
+                name="lng"
+                min="-180"
+                max="180"
+                step="any"
+                placeholder="City centre"
+            /></label>
+          </div>
+        </details>
+        <div class="pair">
+          <label
+            >Diet<select name="diet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-veg</option>
+            </select></label
+          >
+          <label
+            >Budget in ₹<input
+              name="budget"
+              type="number"
+              min="0"
+              max="100000"
+              placeholder="No limit"
+          /></label>
+        </div>
+        <fieldset>
+          <legend>Exclude allergens</legend>
+          <div id="checks"></div>
+        </fieldset>
+        <small
+          >Saving clears your cart. ETA uses coordinates or the city centre.
+          Labels can’t rule out cross-contact.</small
+        >
+        <button class="primary">Save preferences</button>
+      </form></template
+    >
+    <template id="loginTemplate"
+      ><form class="stack">
+        <label
+          >Email<input
+            name="email"
+            required
+            type="email"
+            autocomplete="email" /></label
+        ><label
+          >Password<input
+            type="password"
+            name="password"
+            minlength="8"
+            required
+            placeholder="At least 8 characters" /></label
+        ><small
+          >Guest carts, chats and orders stay separate. New accounts use your
+          current preferences.</small
+        ><button class="primary" value="login">Log in</button
+        ><button type="submit" class="link" value="signup">
+          Create account
+        </button>
+      </form></template
+    >
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

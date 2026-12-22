@@ -1,0 +1,317 @@
+#mealStrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 3px 0;
+  padding: 10px 0;
+  border-bottom: 1px solid #dfe5da;
+}
+#mealTags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+.mealTag {
+  flex: none;
+  white-space: nowrap;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 570;
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  color: var(--green);
+}
+.mealTag:has(i) {
+  background: #e6f1e7;
+  border-color: transparent;
+}
+.mealTag:hover {
+  border-color: #75a388;
+}
+#tune,
+#memory {
+  font-size: 13px;
+  gap: 5px;
+  white-space: nowrap;
+}
+#tune svg,
+#tune i,
+#memory svg,
+#memory i {
+  width: 16px;
+  height: 16px;
+}
+#memory {
+  margin: 12px 0 0;
+}
+.mealTag svg,
+.mealTag i,
+#mealAllergens i,
+#mealAllergens svg {
+  width: 12px;
+  height: 12px;
+}
+#mealForm {
+  gap: 11px;
+}
+#mealForm .pair,
+#mealForm .pair label {
+  min-width: 0;
+}
+#mealAllergens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+#mealAllergens label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+#mealAllergens label:has(:checked) {
+  background: #eef5ed;
+  color: var(--green);
+}
+#mealAllergens input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--green);
+  margin: 0;
+}
+#mealForm .primary,
+.tasteBox .primary {
+  width: 100%;
+  border-radius: 12px;
+  padding: 12px;
+}
+#mealLimit {
+  font-size: 12px;
+  margin-top: -5px;
+}
+.why {
+  margin-top: 7px;
+  max-width: 100%;
+}
+.why summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  color: #226248;
+  cursor: pointer;
+  font-weight: 640;
+  font-size: 12px;
+  gap: 5px;
+}
+.why summary::-webkit-details-marker {
+  display: none;
+}
+.why summary:after {
+  content: "";
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  margin: -2px 3px 0;
+}
+.why[open] summary:after {
+  transform: rotate(-135deg);
+  margin-top: 3px;
+}
+.why i,
+.why svg {
+  height: 14px;
+  width: 14px;
+}
+.why ul {
+  display: grid;
+  padding: 9px 0 2px;
+  gap: 5px;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid #dee6db;
+  margin-top: 5px;
+}
+.why li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: #2b453b;
+}
+.why li i {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--green);
+  background: #deefdf;
+  border-radius: 50%;
+}
+.why small,
+.dishOption .why small,
+.receipt .why small {
+  font-size: 11px;
+  margin-top: 5px;
+}
+.dishOption:has(.why[open]) {
+  background: #f5faf3;
+  border-color: #bfd7c1;
+}
+.dishOption .pickAction {
+  align-self: flex-start;
+  gap: 5px;
+}
+.why[open] {
+  padding-bottom: 6px;
+}
+.alternatives {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  background: #fcf5e6;
+  border: 1px solid #efe3c2;
+  border-radius: 14px;
+}
+.alternatives b {
+  color: #83500f;
+  font-size: 12px;
+}
+.adjustOption {
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  color: #47320c;
+  font-size: 14px;
+}
+.adjustOption:hover {
+  text-decoration: underline;
+}
+.adjustOption + .adjustOption {
+  border-top: 1px solid #eddabc;
+  padding-top: 6px;
+}
+.adjustOption strong {
+  font-weight: 670;
+}
+.alternatives small {
+  font-size: 12px;
+  color: #705b38;
+}
+#personalRow {
+  margin: 18px 0 6px;
+  background: #edf2e9;
+  color: var(--green);
+  text-align: left;
+  justify-content: flex-start;
+  border-radius: 15px;
+  padding: 12px 16px;
+  gap: 12px;
+  max-width: 100%;
+}
+#personalRow i:last-child {
+  margin-left: 20px;
+}
+#personalRow b {
+  font-size: 15px;
+}
+#personalRow small {
+  font-size: 12px;
+}
+.memorySwitch,
+.frequent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.memorySwitch {
+  font-size: 14px;
+  font-weight: 620;
+  margin: 19px 0 12px;
+}
+.memorySwitch input {
+  accent-color: var(--green);
+  width: 19px;
+  height: 19px;
+}
+.tasteBox p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tasteGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.tasteGrid div {
+  background: #f3f6ee;
+  border-radius: 14px;
+  padding: 12px;
+}
+.tasteGrid strong {
+  font-weight: 650;
+  font-size: 16px;
+}
+.tasteBox h3 {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.frequent {
+  padding: 9px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+.tasteBox .primary,
+.tasteBox .forget,
+.tasteBox > small {
+  margin-top: 12px;
+}
+.tasteBox .forget {
+  color: #934222;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  #mealStrip {
+    margin-top: 2px;
+    gap: 5px;
+    padding: 6px 0;
+  }
+  #tune {
+    font-size: 12px;
+  }
+  .mealTag {
+    padding: 5px 8px;
+  }
+  #mealForm {
+    font-size: 13px;
+  }
+  .why li {
+    font-size: 12px;
+  }
+  .why {
+    margin-top: 4px;
+  }
+  .dishOption:has(.why[open]) {
+    position: relative;
+  }
+  .dishOption .why[open] {
+    margin-right: -63px;
+  }
+  .dishOption .why li {
+    overflow-wrap: anywhere;
+  }
+}

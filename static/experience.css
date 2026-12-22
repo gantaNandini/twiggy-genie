@@ -1,0 +1,710 @@
+/* History and chat */
+#chats {
+  font-size: 14px;
+  font-weight: 580;
+}
+#chats i,
+#chats svg {
+  width: 17px;
+  height: 17px;
+}
+#chats:hover,
+#history:hover {
+  color: #15704a;
+}
+#history {
+  margin-right: 1px;
+}
+.bubble:not(.mine) {
+  border-radius: 20px;
+  border: 1px solid #e1e5da;
+  box-shadow: 0 3px 12px #173b2b05;
+  padding: 17px 19px;
+  font-size: 15px;
+  max-width: 98%;
+}
+.mine {
+  font-size: 15px;
+  padding: 11px 17px;
+  border-radius: 18px 18px 4px 18px;
+}
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  color: var(--green);
+  font-size: 13px;
+}
+.stamp img {
+  width: 23px;
+  height: 23px;
+}
+.stamp b {
+  font-weight: 720;
+  font-size: 14px;
+}
+.stamp .modelBadge {
+  margin: 0 0 0 2px;
+  font-weight: 540;
+  font-size: 11px;
+}
+.answer {
+  white-space: pre-line;
+}
+#messages {
+  padding-top: 20px;
+  gap: 18px;
+}
+#feed {
+  scrollbar-color: #d7dcd4 transparent;
+}
+.bubble:has(.receipt),
+.bubble:has(.picks),
+.bubble:has(.tracking),
+.bubble:has(.mapView) {
+  width: min(100%, 610px);
+}
+.receipt {
+  width: 100%;
+}
+.bubble:has(.receipt) .stamp {
+  display: none;
+}
+.receipt .row:first-child > strong,
+.statusName {
+  font:
+    540 22px/1.2 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.5px;
+}
+.receipt .row:first-child small {
+  color: var(--green);
+  background: var(--wash);
+  padding: 5px 10px;
+  border-radius: 18px;
+  font-weight: 600;
+}
+.receipt > .row + small {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.receipt > .row.selection + small {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.receipt .selection,
+.receipt .total {
+  margin-top: 9px;
+  padding-top: 9px;
+}
+.receipt .row {
+  gap: 8px;
+}
+.receipt .row strong {
+  min-width: 0;
+}
+#orderActions .primary {
+  border-radius: 12px;
+}
+#shortcuts {
+  margin: 0 0 9px;
+}
+.footer {
+  background: var(--paper);
+  padding-top: 10px;
+}
+#composer {
+  box-shadow:
+    0 4px 16px #213c280a,
+    0 2px 4px #22453305;
+}
+#talk {
+  font-size: 13px;
+  font-weight: 650;
+  gap: 5px;
+  color: var(--green);
+  background: #edf3eb;
+  border-radius: 30px;
+  padding: 9px 12px;
+}
+#talk[aria-pressed="true"] {
+  background: var(--green);
+  color: #fff;
+}
+#talkBar {
+  color: var(--green);
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px 10px;
+  font-weight: 600;
+}
+#endTalk {
+  color: #963920;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#talkBar:not([hidden]) + #voiceBar #voiceStatus {
+  font-size: 12px;
+}
+.tabs {
+  display: flex;
+  gap: 3px;
+  background: #efefe8;
+  padding: 4px;
+  border-radius: 14px;
+  margin: 15px 0 10px;
+}
+.tabs button {
+  width: 50%;
+  height: 36px;
+  border-radius: 11px;
+  font-weight: 650;
+  font-size: 14px;
+  color: #58635d;
+}
+.tabs .selected {
+  background: white;
+  box-shadow: 0 2px 5px #1b302812;
+  color: var(--green);
+}
+.archive {
+  max-height: 52vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.archiveCard:first-child {
+  border: none;
+}
+.archiveCard:has(.threadOpen) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.archive .threadOpen {
+  text-align: left;
+  display: block;
+  background: transparent;
+  padding: 0 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.archive button.threadOpen strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.archive .trash {
+  background: none;
+  color: #6b786f;
+  padding: 7px;
+}
+.trash svg {
+  width: 17px;
+  height: 17px;
+}
+.archive .trash:hover {
+  color: #a34026;
+  background: #faefec;
+}
+.archive .line small {
+  margin: 3px 0 4px;
+  font-size: 12px;
+}
+.guestNote,
+.past {
+  text-align: center;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.savedTime {
+  font-size: 11px;
+  margin-top: 7px;
+}
+.savedOrder {
+  margin-top: 8px;
+}
+.archiveActions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.archiveActions .primary {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.archiveBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.archiveBar .link {
+  font-size: 12px;
+  background: none;
+  padding: 4px;
+}
+.orderBadge {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--green);
+  margin-right: auto;
+}
+.changeBudget {
+  margin-top: 9px;
+  font-size: 13px;
+}
+.budgetField {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.budgetField input {
+  min-width: 0;
+  width: 140px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.budgetField button {
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: 10px;
+}
+.dishOption {
+  background: #fbfbf7;
+  border: 1px solid #dfe6da;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+.dishOption .venue {
+  color: #56645d;
+  line-height: 1.4;
+  margin: 4px 0;
+  font-size: 12.5px;
+}
+.dishOption strong {
+  font-size: 15px;
+  line-height: 1.34;
+}
+.dishOption .labels {
+  font-size: 12px;
+  line-height: 1.38;
+}
+.pickAction {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex: none;
+}
+.pickAction strong {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.pickAction .dishScore {
+  font-size: 11px;
+  white-space: nowrap;
+  margin: 0;
+}
+.pickAction .choose {
+  margin-top: auto;
+  font-size: 13px;
+  border-radius: 10px;
+  background: var(--green);
+  color: white;
+  padding: 8px 13px;
+}
+.pickAction .choose:hover {
+  background: #276b4e;
+}
+.routeStats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 6px 0;
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.routeStats .score {
+  color: white;
+  background: #276247;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.routeStats .mapLink {
+  font-size: 12px;
+  gap: 2px;
+  color: #186543;
+  padding: 0;
+  background: none;
+  font-weight: 650;
+}
+.mapLink i,
+.mapLink svg {
+  height: 14px;
+  width: 14px;
+}
+.routeSummary .locality {
+  font-size: 12px;
+  margin-top: 1px;
+  color: #647069;
+}
+.locNote {
+  font-size: 12px;
+  margin-top: 9px;
+}
+#lines > .routeSummary {
+  margin-bottom: 12px;
+}
+#lines > small {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.geo {
+  font-size: 13px;
+  justify-content: flex-start;
+}
+.mapView {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(146px, 21vh, 210px);
+  border-radius: 15px;
+  border: 1px solid #dbe1d3;
+  background-color: #e7ecdc;
+  background-image:
+    linear-gradient(30deg, #ffffff90 1px, transparent 2px),
+    linear-gradient(110deg, #ffffff90 1px, transparent 2px);
+  background-size: 26px 32px;
+  margin: 11px 0;
+}
+.mapView canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mapView .point,
+.courier {
+  position: absolute;
+  width: 31px;
+  height: 31px;
+  border-radius: 50% 50% 50% 4px;
+  transform: translate(-50%, -92%) rotate(-45deg);
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px #17291a42;
+  color: white;
+  background: var(--green);
+  border: 2px solid white;
+}
+.point svg {
+  transform: rotate(45deg);
+  width: 17px;
+  height: 17px;
+}
+.mapView .start {
+  background: #b55324;
+}
+.courier {
+  transform: translate(-50%, -50%);
+  background: #f9c454;
+  color: var(--ink);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px #fff7,
+    0 2px 5px #11291840;
+}
+.mapView .attribution {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 2px 6px;
+  display: flex;
+  gap: 5px;
+  line-height: 1.3;
+  font-size: 10px;
+  background: #fffffff0;
+  border-radius: 6px 0 0;
+  z-index: 1;
+}
+.attribution a {
+  color: #27463d;
+  text-decoration: none;
+}
+.attribution a:hover {
+  text-decoration: underline;
+}
+.expandMap,
+.simNote {
+  position: absolute;
+  top: 8px;
+  background: #fffffff2;
+  padding: 5px 9px;
+  font-size: 11px;
+  border-radius: 9px;
+  font-weight: 610;
+  color: var(--green);
+  box-shadow: 0 1px 5px #14241712;
+}
+.simNote {
+  left: 8px;
+}
+.expandMap {
+  right: 8px;
+}
+#routeDialog {
+  width: min(600px, 95vw);
+}
+#routeContent h3 {
+  font-size: 16px;
+  margin: 13px 0 2px;
+}
+.mapView.expanded {
+  height: min(42vh, 355px);
+  margin: 16px 0;
+}
+.routeStops {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.routeStops > *:before {
+  display: inline-block;
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 8px;
+}
+.routeStops > b:before {
+  background: #b55324;
+}
+.mapNotice {
+  color: var(--gray);
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.liveStage {
+  color: var(--green);
+  font-weight: 620;
+}
+@media (max-width: 900px) {
+  #chats span {
+    display: none;
+  }
+  #chats {
+    width: 29px;
+    height: 32px;
+  }
+}
+@media (max-width: 650px) {
+  .actions {
+    gap: 1px;
+  }
+  #history,
+  #chats,
+  #audio,
+  #account,
+  #mobileCart {
+    width: 27px;
+  }
+  #talk span {
+    display: none;
+  }
+  #talk {
+    padding: 8px;
+  }
+  #talkBar {
+    font-size: 12px;
+  }
+  .routeStats {
+    gap: 5px 9px;
+  }
+  .dishOption {
+    padding: 12px 10px;
+  }
+  .dishOption .venue {
+    font-size: 12px;
+  }
+  .dishOption .labels {
+    font-size: 11px;
+  }
+  .dishOption strong {
+    font-size: 14px;
+  }
+  .dishOption .choose {
+    padding: 7px 9px;
+  }
+  .dishOption .score {
+    padding: 2px 5px;
+  }
+  .bubble:not(.mine) {
+    font-size: 14px;
+    padding: 13px 12px;
+    max-width: 100%;
+  }
+  .receipt .row:first-child > strong,
+  .statusName {
+    font-size: 19px;
+  }
+  .mapView {
+    height: 156px;
+  }
+  .hint {
+    font-size: 10px;
+    margin-top: 8px;
+  }
+  .footer {
+    padding: 8px 1px 12px;
+  }
+  .stamp .modelBadge {
+    font-size: 10px;
+  }
+  .entry {
+    gap: 5px;
+  }
+  #composer {
+    padding: 8px;
+  }
+  #query {
+    font-size: 15px;
+  }
+  #modelSwitch small {
+    font-size: 10px;
+  }
+  #modelSwitch {
+    gap: 1px 7px;
+  }
+  #messages {
+    padding: 15px 1px 6px;
+  }
+  .tracking .progressTrack {
+    margin: 14px 0;
+  }
+}
+@media (max-width: 373px) {
+  .brand em {
+    display: none;
+  }
+  #city {
+    max-width: 77px;
+  }
+  #city span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 0;
+  }
+  .brand img {
+    margin: 0;
+  }
+  .actions {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .courier,
+  .dishOption {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.menuSort {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+}
+.menuSort select {
+  color: var(--green);
+  width: auto;
+  background: var(--wash);
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.menuSort small,
+.originNote {
+  font-size: 12px;
+  color: var(--gray);
+}
+.originNote + .limits {
+  margin-top: -6px;
+}
+.line .menuMap {
+  background: none;
+  font-size: 12px;
+  padding: 0;
+  color: var(--green);
+}
+@media (max-width: 450px) {
+  #modelSwitch span {
+    font-size: 12px;
+  }
+  .attribution a {
+    font-size: 9px;
+  }
+}
+#pauseLength {
+  width: auto;
+  min-width: 0;
+  background: #f3f7ef;
+  color: var(--green);
+  border-radius: 12px;
+  border: 1px solid #dce6d8;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 12px;
+}
+#talkState {
+  min-width: 0;
+  line-height: 1.25;
+}
+#talkBar:not([hidden]) ~ .entry #talk {
+  display: none;
+}
+#talkBar:not([hidden]) + #voiceBar #voiceStatus {
+  line-height: 1.25;
+}
+@media (max-width: 520px) {
+  #talk span {
+    display: inline;
+    font-size: 12px;
+  }
+  #talk {
+    padding: 8px 10px;
+  }
+  #pauseLength {
+    padding: 4px 2px;
+  }
+}
