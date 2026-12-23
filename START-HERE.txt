@@ -1,12 +1,65 @@
-TWIGGY GENIE V6.1  /  GROQ AI FOR WINDOWS
+TWIGGY GENIE V7.2  /  WINDOWS QUICK START
 
-1. Stop V6 with Ctrl+C. Right-click the new ZIP and choose Extract All.
-   Use a new folder. Open Twiggy-v6.1, the folder containing app.py.
+1. Stop the old server with Ctrl+C. Right-click the V7.2 ZIP and choose
+   Extract All. Use a fresh folder. Open Twiggy-v7.2, which contains app.py.
+   Python 3.10.11 works. The first setup needs internet.
+   Keep your previous folder and repository while testing V7.2.
+   For a registered account, read the database copy instructions below
+   BEFORE starting the app. A clean install has no previous history.
+2. Double-click CHECK-WINDOWS.cmd. It installs packages and tests with a
+   temporary database and no model calls. Allow several minutes on first use.
+   The reference run passed 110 tests, 30 guardrails and 35 of 40 sample tasks
+   with zero detected violations. Read any failures. The five known misses
+   are 5, 15, 20, 29 and 34. Two dependency warnings are expected.
+3. Optional Groq setup. If you already saved a Windows key you can skip this.
+   To use a private .env, double-click EDIT-ENV.cmd. It creates .env from
+   the example only if missing, then opens Notepad. Put the real key after
+   GROQ_API_KEY=, press Ctrl+S and close Notepad. Never share the file.
+4. Double-click START-WINDOWS.cmd. Keep the window open. Open the address
+   it prints in Chrome. Use Create account for a new test email. Set a new
+   password of at least eight characters and type it twice. No email is sent.
+   Do not use a real password or a private address for this demo.
+   - Choose your city and enter an area or landmark.
+   - Choose Vegetarian, Jain, Eggetarian or Non-vegetarian.
+   - Pick the listed allergens to exclude or select None of these.
+   - Review your order limit in rupees. Click Start ordering.
+   Nothing is saved from the wizard until the final step. Use the account
+   icon to Sign out. Log in again with the same email and password to check
+   that the app opens with your preferences. Returning customers who already
+   completed setup go straight to the app. Old accounts review details once.
+   To review sample tasks open Evaluation dashboard or visit /evals on
+   the printed address. Select Sample tasks then Review cases.
+5. Optional real model check. If you saved a key via .env or Windows setup,
+   double-click VERIFY-GROQ.cmd. Otherwise stop the normal server
+   and use SETUP-AI.cmd below first. It starts the app after saving the key.
+   The verifier uses up to five real messages in a separate temporary server.
+   Open Live Groq and click Refresh. Look for 5 / 5. A fallback, skipped call
+   or failed answer is unverified. Read the case details if a check fails.
+   A quota message means wait for your provider quota to reset.
+6. Close the server with Ctrl+C. Keep your personal .env, account database,
+   local-*.json reports, logs and .venv out of GitHub.
+
+GROQ KEY OPTIONS
+
+- Use one method. A server environment variable takes priority over .env.
+  The encrypted Windows key from SETUP-AI.cmd is the launcher's fallback.
+- A local .env is plain text. If you prefer Windows protection use SETUP-AI
+  instead. Keep .env out of archives, source control, screenshots and chats.
+- For a shared deployment use the host's private GROQ_API_KEY secret.
+  Visitors opt in using the Groq AI switch and never need your key.
+  Hosting and API billing are separate. Review quotas before sharing.
+- To disconnect, remove your local or hosted setting and revoke the key.
+  If you used the Windows setup, remove the saved key described below too.
+
+GROQ AI SETUP AND CHAT
+
+1. Stop the previous version with Ctrl+C. Right-click the new ZIP and choose Extract All.
+   Use a new folder. Open Twiggy-v7.2, the folder containing app.py.
    First run needs internet and Python 3.10 to 3.12. 3.10.11 is fine.
    This starts a new demo database. See the upgrade notes below before
-   launching if you need to migrate an existing V6 registered account.
+   launching if you need to migrate a previously registered account.
 
-   Already verified Groq with V4, V5 or V6 on this Windows account? Double-click
+   Already verified Groq with V4 through V7 on this Windows account? Double-click
    START-WINDOWS.cmd. It can use the same saved key. Go to step 4.
    To use local mode only, open the same launcher and leave AI off.
 
@@ -23,8 +76,8 @@ TWIGGY GENIE V6.1  /  GROQ AI FOR WINDOWS
    outside this folder. Setup starts the server and opens the app.
    Leave its terminal open. Use the URL it prints if Chrome does not open.
 
-4. Set important allergies, city and diet in Preferences. Switch on Groq AI
-   above the message box. The default profile is vegetarian in Bengaluru.
+4. Log in or create an account. Complete setup. Switch on Groq AI
+   above the message box.
    Try "It's raining. I'd love a comforting vegetarian breakfast under 350
    rupees. Can you give me a few options?" Then "Which is quickest?"
    Look for Groq AI used. Expand How Genie searched for the model name
@@ -48,7 +101,7 @@ Only this Windows account can use its local saved key via the launcher.
 For a deployment put GROQ_API_KEY in the host's private environment settings.
 The API free plan has limits. Web hosting and storage are separate.
 
-HANDS-FREE TALK IN V6.1
+HANDS-FREE TALK IN V7.2
 
 1. Use Chrome. Set your city, diet and allergies before starting.
 2. Click Talk once and allow the microphone. Say "Suggest biryani under 300".
@@ -84,9 +137,8 @@ MEAL EDITOR QUICK CHECK
 
 TRY THE CUSTOMER EXPERIENCE
 
-- Chat history is available from V5 onward. To retain future chats and orders across
-  sessions, create an account BEFORE chatting. Use the person icon. Guest
-  data stays separate. Chats can be reopened or deleted under Chats.
+- Your registered account keeps chats and orders in its local database.
+  Chats can be reopened or deleted under Chats.
 - In Preferences, choose the city first. Use my current location requires
   your permission and shares your pin with this app on save. You can leave
   coordinates blank for the city centre. Saving preferences clears the cart.
@@ -105,7 +157,7 @@ UPGRADING FROM THE PREVIOUS ZIP
 2. Extract this ZIP in a NEW folder. Leave the previous version untouched.
 3. Open the folder containing app.py. Double-click START-WINDOWS.cmd.
    Use the address it prints in Chrome. Press Ctrl+F5 if you see the old page.
-   The green home screen is still here. Type 'evening sncak' to try the new cards.
+   After login and setup open the chat. Type 'evening sncak' to try the new cards.
 4. Click the mic once, allow permission, then say "something spicy".
    Pause a few seconds, then add "no meat, under one hundred rupees".
    The words should stay visible. Tap Send when ready. The red square
@@ -120,7 +172,7 @@ A new extraction starts with a new local demo database. To reuse a registered
 account, stop both servers first. Back up the old database and copy the old
 twiggy.db and matching twiggy.db-wal / twiggy.db-shm files if present into
 the NEW folder BEFORE first launch. Only do this if it contains no database
-you want to keep. Sign in again. Guest sessions are temporary.
+you want to keep. Sign in again. Old anonymous sessions cannot be imported.
 
 TWIGGY GENIE  /  LOCAL MODE AND AUTOMATIC TESTS
 
@@ -157,6 +209,8 @@ MOVING REVIEWED WORK TO AN EXISTING REPOSITORY
 - Never copy .venv, an actual .env file, databases, logs or cache directories.
   The blank .env.example is safe to share. The included data is the supplied
   dataset. Keep your existing copy if identical.
+- When updating an older copy, remove the obsolete static/index.html
+  after reviewing it. The new templates live under pages/.
 - Run CHECK-WINDOWS.cmd in the repository. In VS Code Source Control, review
   each diff, stage the files you understand, and commit in your own words.
   Log the AI assistance, your actual edits, checks, failures and fixes.

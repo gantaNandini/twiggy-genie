@@ -4,13 +4,14 @@ import os
 import shutil
 import sys
 
-from playwright.sync_api import sync_playwright
+from browser_account import create_account
+from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
 mock = """
 window.rounds=0;window.phrases=[];
 window.SpeechRecognition = class {
- start(){window.activeMic=this;window.rounds++;this.onstart()}
+ start(){window.activeMic=this;window.rounds++;document.documentElement.dataset.micCycle=window.rounds;this.onstart()}
  stop(){this.onend()}
  abort(){this.onend()}
  say(phrase){const r=[{transcript:phrase}]; r.isFinal=true;this.onresult({results:[r]})}
@@ -32,29 +33,36 @@ with sync_playwright() as w:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(9500)
         page.goto(url)
+        create_account(page)
         page.wait_for_selector(".empty", state="attached")
         page.click("#city")
         page.click(".geo")
-        page.wait_for_function(
-            "document.querySelector('[name=lat]').value==='12.99000'"
-        )
+        expect(page.locator("[name=lat]")).to_have_value("12.99000")
         page.click("#content .primary")
         page.wait_for_selector("dialog", state="hidden")
         page.click("#talk")
         page.evaluate("activeMic.say('Suggest an evening');activeMic.onend()")
-        page.wait_for_function("rounds===2")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "2", timeout=12000
+        )
         assert not page.locator(".mine").count()
         page.evaluate("activeMic.say('snack under 300 send it')")
-        page.wait_for_function("rounds===3")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "3", timeout=12000
+        )
         assert page.evaluate(
             "phrases[0].includes('kilometres') && phrases[0].includes('minutes') && phrases[0].includes('rated')"
         )
         page.evaluate("activeMic.say('Where is this coming from send it')")
-        page.wait_for_function("rounds===4")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "4", timeout=12000
+        )
         assert "km" in page.locator(".answer").last.inner_text()
         page.evaluate("activeMic.say('first send it')")
         page.wait_for_selector(".receipt")
-        page.wait_for_function("rounds===5")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "5", timeout=12000
+        )
         page.click("#endTalk")
         page.locator(".expandMap").last.click()
         page.wait_for_selector("#routeDialog canvas")

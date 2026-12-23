@@ -1,48 +1,54 @@
-# \## 22 December 2026 — V6.1 Development
+# \## 23 December 2026 – V7.2
 
 # 
 
-# \### Development
+# \### Features
 
-# \- Integrated the commerce backend and authenticated MCP tools.
+# \- Login-first authentication and guided onboarding
 
-# \- Added conversational ordering and editable meal preferences.
+# \- Evaluation dashboard and adversarial safety checks
 
-# \- Improved hands-free voice interaction and biryani recommendations.
+# \- Improved Groq tool calling and conversational follow-ups
+
+# 
+
+# \### Issue encountered
+
+# Groq returned HTTP 400 during a follow-up question.
+
+# The initial live verification passed only 1 of 5 checks.
+
+# 
+
+# \### Resolution
+
+# Applied an AI-assisted patch clarifying tool argument instructions,
+
+# improving fallback handling and adding regression tests.
+
+# 
+
+# \### Verification
+
+# \- 113 automated tests passed
+
+# \- 30/30 guardrail checks passed
+
+# \- 5/5 live Groq checks passed
+
+# \- 35/40 sample evaluations passed
+
+# \- 0 detected constraint violations
+
+# \- Database restart persistence passed
 
 # 
 
 # \### AI assistance
 
-# \- Used Codex for implementation, debugging and test generation.
+# ChatGPT and Codex assisted with implementation, debugging,
 
-# \- Identified voice interaction and recommendation issues through manual use.
+# test generation and documentation. I installed the changes
 
-# \- Used AI assistance to resolve the Windows temporary log file-lock issue.
-
-# 
-
-# \### Local verification
-
-# \- 75 automated tests passed.
-
-# \- 15/15 MCP safety scenarios passed.
-
-# \- 35/40 sample intents passed (87.5%).
-
-# \- Zero detected constraint violations.
-
-# \- Average latency of 38.6 ms in local evaluation.
-
-# \- Restart persistence verified successfully.
-
-# 
-
-# \### Remaining work
-
-# \- Investigate five unsuccessful sample intents.
-
-# \- Verify live LLM performance.
-
-# \- Deploy and test the public MCP endpoint.
+# and ran the verification commands locally.
 

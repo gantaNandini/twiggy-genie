@@ -85,13 +85,6 @@ function library(tab) {
     );
     b.setAttribute("aria-pressed", String(tab === id));
   }
-  if (!email)
-    make(
-      "small",
-      "Guest history stays with this session. Sign in before starting a chat to keep it across devices.",
-      root,
-      "guestNote",
-    );
   const list = make("div", "", root, "archive");
   const more = button("Load more", root, () => load(), "link loadMore");
   const actions = make("div", "", root, "archiveActions");

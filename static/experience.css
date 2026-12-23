@@ -708,3 +708,24 @@
     padding: 4px 2px;
   }
 }
+
+.eval-link {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--green);
+  padding: 6px;
+}
+.eval-link:hover { text-decoration: underline; }
+.stamp .modelBadge.local {
+  color: #4f6659;
+  background: #eef2ed;
+}
+.stamp .modelBadge {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bubble:has(.receipt) .stamp:has(.modelBadge) {
+  display: flex;
+}

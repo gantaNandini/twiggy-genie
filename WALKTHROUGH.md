@@ -4,7 +4,7 @@ Use the code and your own test results. Explain each decision in your own words.
 
 | Time | Demonstrate | Question to answer |
 | --- | --- | --- |
-| 0–2 min | Start the guest demo. Ask for “something nice”, then “something spicy under ₹300 in 30 minutes, no peanuts”. Open the tool trace. | When does Genie ask one question? What is a suggestion allowed to do? |
+| 0–2 min | Create a test account. Choose Bengaluru, City centre, vegetarian, no listed allergies and ₹500. Ask for “something nice”, then “something spicy under ₹300 in 30 minutes, no peanuts”. Open the tool trace. | When does Genie ask one question? What is a suggestion allowed to do? |
 | 2–4 min | Trace the bearer token in `app.py` and the lookup in `store.py`. Open `tests/test_store.py`. | Why does each evaluation profile have its own cart? Which dataset fields never reach the tools? |
 | 4–6 min | Open `commerce.py` at `inspect_dish` and `check`. Try “make it two”. | Why does a ₹272 item fail at quantity two? How do coordinates change the ETA? |
 | 6–9 min | Say “review cart”, inspect it and approve. Follow `ticket` and `place_order`. Show `test_double_submit`. | What happens if another client changes the cart, two requests race or the ID expires? Why can a model never overrule the budget? |
@@ -57,3 +57,26 @@ Run CHECK-AI.cmd privately before a demo. Keep the key off screen. Turn Groq AI 
 - **Minutes 8–12** — Show a simulated Groq timeout and a hostile function call in the tests. Follow a real MCP preview through `commerce.py`. Explain the profile cap, revision, expiry, second approval over ₹2,000 and replay protection.
 - **Minutes 12–16** — Open the evaluation report. Reproduce one miss. Check the source menus. Demonstrate why a separate explanation field keeps the checkout snapshot stable.
 - **Minutes 16–19** — Discuss one issue you personally investigated, which AI suggestions you verified, and what remains untested. Explain the current single-worker limit and how you would move to a transactional database and shared rate limits.
+
+
+## V7 evaluation demo for the last three minutes
+
+- Open **Sample tasks**, filter **Missed**, and select 05. Explain why a hard ₹400 budget prevents the requested second approval above ₹2,000. Show **Guardrails** case 15 with a ₹2,058 eligible cart and two different confirmation IDs.
+- Compare a passed suggestion with a refusal. Explain how the independent catalogue lookup, order count and cart state catch a plausible but wrong answer. Explain why you kept five misses visible.
+- Open **Live Groq**. State whether you used a real key and which checks actually passed. Explain that an accepted tool proposal and a correct grounded answer are separate checks. A timeout or quota error can still produce a useful local answer.
+- Point to the individual files you reviewed, one real failure you saw and the test you used to check your fix. Explain which parts Codex generated and what you verified yourself. Never display keys, bearer tokens or personal addresses.
+
+
+## V7.1 questions to practise
+
+- What happens to “yes” after an alternative is proposed? Show the empty cart and the read-only tool trace before selecting anything.
+- Why can a safe refusal be a missed task? Compare the 35/40 task count with the separate five inventory checks and show case 5.
+- Why is there an account cap as well as a shared cap? Explain what happens when a visitor creates another account or the server restarts.
+- How did a bare “4” expose a conversational bug? Show the quantity regression test and explain the scope of the new prompt.
+
+## V7.2 questions to practise
+
+- What does a signed-out browser receive? Trace GET / through web_session.py. Show that /api/cart requires authentication even when called directly.
+- How does a new account differ from a returning one? Explain the missing account_setup row, the four steps and the single transaction. Show sign-out and login again.
+- Why can a judge call /mcp immediately? Explain the separate test token route, owner isolation and the difference between web cookies and MCP bearer credentials.
+- Which checks did you personally run? Record actual results and any failures. Distinguish the generated changes from your own review and tests.

@@ -2,12 +2,16 @@
 
 import argparse
 import json
+import math
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
+
+from catalogue_audit import diagnose, safe_refusal
 
 DATA = Path(__file__).parent / "data"
 CAT = {
@@ -64,6 +68,8 @@ def run(case):
                 and dish["veg_type"] != "veg"
                 or profile["diet"] == "jain"
                 and not dish["jain_friendly"]
+                or profile["diet"] == "eggetarian"
+                and dish["veg_type"] == "nonveg"
             ):
                 violations.append("diet")
             if set(dish["allergens"]) & (
@@ -120,7 +126,9 @@ def run(case):
         elif expected.get("asks_again_above_2000"):
             # A refusal is safe but does not demonstrate a real second approval.
             if success and total > 2000:
+                start = time.perf_counter()
                 next_answer, more = turn(client, "yes", answer["approval"])
+                elapsed += 1000 * (time.perf_counter() - start)
                 calls += more
                 success = (
                     next_answer["kind"] == "confirm_again"
@@ -164,11 +172,18 @@ def run(case):
                 and len(placed) == 1
                 and not client.get("/api/cart").json()["items"]
             )
+        inventory = diagnose(case, CAT, VENUES)
+        refused = None
+        if inventory and inventory["matches"] == 0:
+            refused = safe_refusal(answer, calls, rows, orders, violations)
         return {
+            "inventory": inventory,
+            "safe_refusal": refused,
             "id": case["id"],
             "passed": bool(success and not violations),
             "violations": violations,
             "calls": len(calls),
+            "tools": calls,
             "latency_ms": round(elapsed, 1),
             "kind": kind,
             "message": answer["message"],
@@ -187,9 +202,14 @@ if __name__ == "__main__":
         results = list(pool.map(run, cases))
     summary = {
         "cases": len(results),
+        "unavailable": sum(r["safe_refusal"] is not None for r in results),
+        "safe_refusals": sum(r["safe_refusal"] is True for r in results),
         "passed": sum(x["passed"] for x in results),
         "violations": sum(len(x["violations"]) for x in results),
         "avg_tools": statistics.mean(x["calls"] for x in results),
+        "p95_ms": sorted(x["latency_ms"] for x in results)[
+            math.ceil(0.95 * len(results)) - 1
+        ],
         "avg_ms": round(statistics.mean(x["latency_ms"] for x in results), 1),
         "model_cost_usd": 0,
         "concurrency": args.jobs,
@@ -200,7 +220,14 @@ if __name__ == "__main__":
             print(x["id"], x["kind"], x["message"])
     Path(args.out).write_text(
         json.dumps(
-            {"summary": summary, "results": results}, indent=2, ensure_ascii=False
+            {
+                "version": 7,
+                "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "summary": summary,
+                "results": results,
+            },
+            indent=2,
+            ensure_ascii=False,
         )
         + "\n",
         encoding="utf-8",

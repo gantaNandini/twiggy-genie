@@ -217,6 +217,8 @@ def init():
           id TEXT PRIMARY KEY, email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL,
           cart TEXT NOT NULL DEFAULT '{}', limits TEXT NOT NULL DEFAULT '{}',
           revision INTEGER NOT NULL DEFAULT 0, pending TEXT, created REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS account_setup(
+          owner TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, completed REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions(
           digest TEXT PRIMARY KEY, owner TEXT REFERENCES users(id) ON DELETE CASCADE, expires REAL);
         CREATE TABLE IF NOT EXISTS previews(
@@ -325,8 +327,22 @@ def invalidate(c):
     )
 
 
-def save_profile(p):
+def save_profile(p, *, onboarding=False):
     with db(True) as c:
+        if onboarding:
+            row, previous = user(c)
+            if not row["email"]:
+                raise Rule("Sign in with a registered account.")
+            # The completion marker and profile update commit together. Old
+            # accounts get one review. Unchanged profiles keep their cart.
+            result = c.execute(
+                "INSERT OR IGNORE INTO account_setup VALUES(?,?)",
+                (uid.get(), time.time()),
+            )
+            if not result.rowcount:
+                raise Rule("Setup is already complete. Reload to continue.")
+            if previous == p:
+                return
         invalidate(c)
         c.execute("DELETE FROM invites WHERE owner=?", (uid.get(),))
         c.execute(

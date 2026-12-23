@@ -5,13 +5,14 @@ import shutil
 import sys
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from browser_account import create_account
+from playwright.sync_api import expect, sync_playwright
 
 base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
 mock = """
 window.cycles = 0; window.spokenText=[];
 window.SpeechRecognition = class {
-  start(){ window.cycle=this; window.cycles++; this.onstart(); }
+  start(){ window.cycle=this; window.cycles++;document.documentElement.dataset.micCycle=window.cycles; this.onstart(); }
   stop(){ this.onend(); }
   abort(){ this.onend(); }
   words(...phrases){ this.onresult({results:phrases.map(transcript=>[{transcript}])}); }
@@ -29,13 +30,16 @@ with sync_playwright() as w:
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(base)
+        create_account(page)
         page.wait_for_selector(".empty", state="attached")
         page.click("#mic")
         assert page.evaluate("cycle.continuous && cycle.interimResults")
         page.evaluate(
             "cycle.words('Something spic');cycle.words('Something spicy');cycle.onend()"
         )
-        page.wait_for_function("cycles===2")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "2", timeout=12000
+        )
         page.evaluate(
             "cycle.words('and no meat');cycle.words('and no meat','under one hundred')"
         )

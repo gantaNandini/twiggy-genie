@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#143e31" />
+    <meta name="twiggy-session" content="__SESSION_TAG__" />
+    <title>Twiggy Genie · Your preferences</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/entry.css" />
+    <script src="/static/session.js" defer></script>
+    <script src="/static/onboard.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <div class="brand">
+          <img src="/static/mark.svg" width="43" height="43" alt="" />Twiggy
+          <em>Genie</em>
+        </div>
+        <div class="headline">
+          Your order,<br /><em>your way.</em>
+          <svg viewBox="0 0 70 60" aria-hidden="true">
+            <path
+              d="M35 6Q35 29 56 30Q35 31 35 55Q33 32 14 30Q33 29 35 6M57 0Q57 11 66 12Q57 13 57 24Q56 13 47 12Q56 11 57 0M10 38Q10 47 18 48Q10 49 10 58Q9 49 2 48Q9 47 10 38"
+            />
+          </svg>
+        </div>
+      </aside>
+      <main>
+        <div class="panel setup">
+          <div class="between">
+            <span id="progress" aria-live="polite">Step 1 of 4</span
+            ><button id="logout">Sign out</button>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <i class="done"></i><i></i><i></i><i></i>
+          </div>
+          <form id="setup" novalidate>
+            <section id="locationStep">
+              <h1 tabindex="-1">Where to deliver?</h1>
+              <p class="lead">We’ll check open menus in your delivery city.</p>
+              <label for="city">City</label>
+              <select id="city" required>
+                <option value="">Choose your city</option>
+                <option>Bengaluru</option>
+                <option>Chennai</option>
+                <option>Delhi</option>
+                <option>Hyderabad</option>
+                <option>Mumbai</option>
+                <option>Pune</option>
+              </select>
+              <label for="address">Delivery address</label>
+              <input
+                id="address"
+                maxlength="160"
+                required
+                placeholder="Area or landmark, e.g. Indiranagar"
+                autocomplete="street-address"
+              />
+              <small
+                >For this demo, a nearby landmark is enough. Estimates use the
+                city centre unless you set a pin in Preferences.</small
+              >
+            </section>
+            <section hidden>
+              <h1 tabindex="-1">How do you eat?</h1>
+              <p class="lead">
+                Choose one diet for your recommendations and cart.
+              </p>
+              <div
+                class="grid"
+                id="diets"
+                role="radiogroup"
+                aria-label="Diet"
+              ></div>
+            </section>
+            <section hidden>
+              <h1 tabindex="-1">Any allergies?</h1>
+              <p class="lead">Select every allergen you want us to exclude.</p>
+              <div
+                class="grid"
+                id="allergyList"
+                role="group"
+                aria-label="Allergens"
+              ></div>
+              <small
+                >Menu labels can’t rule out cross-contact. Only the seven listed
+                allergens can be filtered.</small
+              >
+            </section>
+            <section hidden>
+              <h1 tabindex="-1">Set your budget</h1>
+              <p class="lead">Your limit covers the whole cart, in rupees.</p>
+              <label for="limit">Default order limit</label>
+              <div class="input money">
+                <strong>₹</strong
+                ><input
+                  id="limit"
+                  type="number"
+                  min="0"
+                  max="100000"
+                  step="1"
+                  required
+                  inputmode="numeric"
+                  placeholder="Enter an amount"
+                />
+              </div>
+              <div id="amounts"></div>
+              <div id="review">
+                <div class="between">
+                  <b>Review your preferences</b
+                  ><button type="button" id="edit">Edit</button>
+                </div>
+                <p id="where"></p>
+                <p id="choices"></p>
+              </div>
+              <small
+                >You can change these later in Preferences. Changing saved
+                details clears your current cart.</small
+              >
+            </section>
+            <p class="error" id="error" role="alert"></p>
+            <div class="buttons">
+              <button type="button" id="back" hidden>Back</button>
+              <button class="submit" id="next" disabled>
+                <span id="nextLabel">Continue</span
+                ><svg viewBox="0 0 24 24">
+                  <path d="M3 12h17m-7-7 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+    <noscript>Turn on JavaScript to use Twiggy Genie.</noscript>
+  </body>
+</html>

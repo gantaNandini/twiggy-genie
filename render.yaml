@@ -9,6 +9,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.14
+      - key: GROQ_API_KEY
+        sync: false
       - key: TWIGGY_DB
         value: /var/data/twiggy.db
     disk:

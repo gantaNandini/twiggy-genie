@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#faf9f5" />
+    <meta name="twiggy-session" content="__SESSION_TAG__" />
+    <script defer src="/static/session.js"></script>
     <title>Twiggy Genie · Food assistant</title>
     <link rel="stylesheet" href="/static/style.css" />
     <link rel="stylesheet" href="/static/experience.css" />
@@ -220,6 +222,9 @@
             Return to invitation
           </button>
         </section>
+        <a class="eval-link" href="/evals" target="_blank" rel="noopener"
+          >Evaluation dashboard ↗</a
+        >
       </aside>
     </main>
     <dialog id="modal">
@@ -392,30 +397,6 @@
           Labels can’t rule out cross-contact.</small
         >
         <button class="primary">Save preferences</button>
-      </form></template
-    >
-    <template id="loginTemplate"
-      ><form class="stack">
-        <label
-          >Email<input
-            name="email"
-            required
-            type="email"
-            autocomplete="email" /></label
-        ><label
-          >Password<input
-            type="password"
-            name="password"
-            minlength="8"
-            required
-            placeholder="At least 8 characters" /></label
-        ><small
-          >Guest carts, chats and orders stay separate. New accounts use your
-          current preferences.</small
-        ><button class="primary" value="login">Log in</button
-        ><button type="submit" class="link" value="signup">
-          Create account
-        </button>
       </form></template
     >
     <div role="status" id="toast" hidden></div>

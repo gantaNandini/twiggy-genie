@@ -145,16 +145,28 @@ def setup():
         )
     verify_key(key)
     save_key(key)
+    if (
+        os.getenv("GROQ_API_KEY", "").strip()
+        and os.getenv("GROQ_API_KEY").strip() != key
+    ):
+        print(
+            "A different GROQ_API_KEY in the environment or .env takes priority. Remove it to use the saved key."
+        )
     print(
         "Saved for this computer. Starting Twiggy Genie. Switch on Groq AI above the message box."
     )
 
 
-def check():
+def configured_key():
+    """One precedence order for launch, provider diagnostics and live tests."""
     from dotenv import load_dotenv
 
     load_dotenv(Path(__file__).with_name(".env"))
-    key = load_key() or os.getenv("GROQ_API_KEY")
+    return os.getenv("GROQ_API_KEY", "").strip() or load_key()
+
+
+def check():
+    key = configured_key()
     if not key:
         sys.exit("Run SETUP-AI.cmd first.")
     verify_key(key)

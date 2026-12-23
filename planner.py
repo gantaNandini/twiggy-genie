@@ -13,7 +13,7 @@ import httpx
 from pydantic import Field
 
 from commerce import cap
-from store import Diet, Schema, dishes, normalize, restaurant_index
+from store import Diet, Schema, dishes, normalize, restaurant_index, uid
 
 BASE = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
@@ -102,7 +102,10 @@ For vague needs (comfort food, crunchy, rainy day) use preferred to rank up to f
 For biryani, keep the named type if supplied. Do not infer chicken or any other ingredient from a city.
 Translate explicit constraints. No meat but wants eggs means eggetarian. Excluding an ingredient never means requesting it.
 Spice 0-5, mild <=2, spicy >=4. Preserve limits, allergies and number of servings. max_price is the entire INR budget.
-For follow-ups to the provided choices set follow_up true. For an evening bite set snack true.
+Only search_restaurants accepts follow_up and snack. Set follow_up true for a revised search, snack true for an evening bite.
+When comparing already displayed choices call ask_genie. The server knows their prices and delivery times.
+For a speed comparison use {"topic":"eta"}. For the cheapest use {"topic":"price"}. For lowest spice use {"topic":"spice"}.
+Do not send item_number when comparing all choices. Never send null or fields from the other function.
 For questions about existing options, the cart, status, or ambiguity call ask_genie.
 For a specific dish in choices (or cart if no choices) give its one-based item_number. Otherwise omit item_number.
 For price, ETA, allergens, spice or general details about a particular dish choose the matching topic.
@@ -140,7 +143,7 @@ TOOLS = [
     ),
     tool(
         "ask_genie",
-        "Answer a question about displayed choices, cart or order. Clarify an ambiguous request.",
+        "Ask about displayed choices, cart or order. For delivery time use topic eta. Only send item_number for a single selected item.",
         Question,
     ),
 ]
@@ -177,6 +180,41 @@ def parse_tool(message, model, tokens):
     return Decision(data, kind, model, tokens if isinstance(tokens, int) else None)
 
 
+def rejected_request(response):
+    """Classify an HTTP 400 locally. Never forward free text or failed_generation."""
+    prefix = "Model service error 400"
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError, TypeError, RecursionError):
+        error = None
+    if not isinstance(error, dict):
+        return prefix + " (unclassified)"
+    code = error.get("code")
+    message = error.get("message")
+    detail = message.lower() if isinstance(message, str) else ""
+    if "tool choice is required" in detail or "did not call a tool" in detail:
+        category = "required tool missing"
+    elif "not in request.tools" in detail or "not in request tools" in detail:
+        category = "unknown tool name"
+    elif "tool call validation" in detail or "did not match schema" in detail:
+        category = "tool arguments rejected"
+    elif code == "tool_use_failed" or "failed to call a function" in detail:
+        category = "tool generation failed"
+    elif code == "context_length_exceeded" or "context length" in detail:
+        category = "context length exceeded"
+    elif code == "model_decommissioned":
+        category = "model unavailable"
+    elif "tool_choice" in detail:
+        category = "tool_choice setting rejected"
+    elif "schema" in detail:
+        category = "schema rejected"
+    elif "invalid_request_error" in (code, error.get("type")):
+        category = "invalid request"
+    else:
+        category = "unclassified"
+    return f"{prefix} ({category})"
+
+
 async def propose(text, summary=None, *, credentials=None):
     global _blocked_until
     base, model, key = credentials or config()
@@ -185,15 +223,24 @@ async def propose(text, summary=None, *, credentials=None):
     if re.search(r"(?i)\b(?:gsk_|sk-|bearer\s+)[\w-]{8,}", text):
         return Decision(None, "Possible secret detected")
     now = time.monotonic()
-    while _recent and now - _recent[0] >= 86400:
+    owner = uid.get(None)
+    while _recent and now - _recent[0][0] >= 86400:
         _recent.popleft()
+    # Bounded by the same 90-entry shared window. Only authenticated
+    # server-side user IDs are counted, never the raw bearer token.
+    if owner is not None:
+        personal = [now - t for t, user_id in _recent if user_id == owner]
+        if len(personal) >= 30:
+            return Decision(None, "Your daily AI limit was reached")
+        if sum(age < 60 for age in personal) >= 4:
+            return Decision(None, "Your AI limit was reached. Retry in a minute")
     if (
         now < _blocked_until
         or len(_recent) >= 90
-        or sum(now - t < 60 for t in _recent) >= 8
+        or sum(now - t < 60 for t, _ in _recent) >= 8
     ):
         return Decision(None, "AI limit reached. Try again later")
-    _recent.append(now)
+    _recent.append((now, owner))
     request = json.dumps(
         {"request": text, "context": summary or {}}, ensure_ascii=False
     )
@@ -231,6 +278,8 @@ async def propose(text, summary=None, *, credentials=None):
             )
         if response.status_code in (401, 403):
             return Decision(None, "Key rejected or access denied")
+        if response.status_code == 400:
+            return Decision(None, rejected_request(response))
         if response.status_code >= 400:
             return Decision(None, f"Model service error {response.status_code}")
         body = response.json()

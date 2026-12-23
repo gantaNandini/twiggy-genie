@@ -39,11 +39,15 @@ async def session(base, **profile):
                 yield call
 
 
-async def run(base):
+async def run(base, on_pass=None):
+    if not __debug__:
+        raise RuntimeError("Run without -O so all assertions execute.")
     passed = []
 
     def ok(label):
         passed.append(label)
+        if on_pass:
+            on_pass(label)
         print(f"PASS {len(passed):02d}  {label}")
 
     # Each selection has just one reason to fail for this profile.

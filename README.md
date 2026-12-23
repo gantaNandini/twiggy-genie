@@ -2,9 +2,48 @@
 
 Food ordering demo for the Twiggy Genie v1 dataset. A web chat and remote MCP clients use the same eleven typed tools for 120 restaurants and 3,000 dishes in six cities. The service simulates purchases and deliveries. No payment or model key is required.
 
-## Start V6.1 with Groq AI
+## V7.2 · Your first order
 
-If SETUP-AI.cmd verified your V4, V5 or V6 key on this Windows account, use **START-WINDOWS.cmd**. The launcher reads the same private credential. Leave AI off to use the local planner. [Upgrade and database instructions](START-HERE.txt).
+![Twiggy Genie login screen](docs/Login.png)
+
+1. On Windows extract the whole ZIP into a new folder. Open **Twiggy-v7.2** and double-click **CHECK-WINDOWS.cmd**. Then run **START-WINDOWS.cmd**. For old registered accounts, read the [upgrade instructions](START-HERE.txt) before launching.
+2. Click **Create account**. Use a unique test address such as `my-demo-72@example.org` and a new password of at least eight characters. No email is sent. Use fictional details and a test password. This demo has no email verification or password recovery.
+3. Select a delivery city, enter a landmark, choose your diet and explicitly choose allergens or **None of these**. Check the whole-cart budget. [Phone preview of the final review](docs/Onboarding.png).
+4. Select **Start ordering**. Open the account icon and sign out. Log in again and verify that the order screen opens with the same preferences. To change them later, select the city or **Preferences**. Changes clear the active cart and invalidate approvals.
+
+Only the final step saves the setup form. Refreshing midway starts it again. Old registered accounts using a copied database review their details once. Temporary guest sessions from previous versions cannot be converted. Maps and voice controls load after setup. The delivery estimate uses the city centre until a location pin is saved in Preferences.
+
+## V7.1 · When a menu cannot fulfil a request
+
+Set Delhi and a non-vegetarian diet, then ask “Chicken biryani for two”. Genie searches open menus and asks whether to broaden the search. **Show alternatives** or “yes” runs another read-only search. Selecting one dish is a separate action that opens a cart preview. A fresh checkout approval is still required. [See the alternatives](docs/Alternatives-V71.png).
+
+In Pune try “order 10 paneer biryanis for the office” with a ₹400 cap. Genie explains the ₹40 per-person limit and the cheapest compatible total. Reply “4” to change the number of servings for that search. The budget remains ₹400. In Mumbai, set a tree nut exclusion and request a dessert under ₹150. If no dessert is listed, Genie asks before showing a different category. It never automatically changes city, quantity or budget.
+
+## Evaluation dashboard
+
+![Twiggy Genie dashboard with the failed Pune request selected](docs/Evaluations.png)
+
+Open **Evaluation dashboard** below the cart preferences or add `/evals` to the app address. [Phone preview](docs/Evaluations-mobile.png) · [Architecture](ARCHITECTURE.md) · [Practice walkthrough](WALKTHROUGH.md).
+
+1. **Sample tasks** shows the results for all 40 supplied requests. Click a coloured segment, filter by city or search the tool names. Select **Missed** to review the five unsuccessful requests. The detail view shows the first reply and the full sequence of tools, including any confirmation turn.
+2. **Guardrails** shows [30 project checks](guardrails.json). There are 15 MCP checks, seven REST checks and eight conversation checks. The organizers’ 15 hidden tasks are unavailable.
+3. **Live Groq** shows your own provider run when launched through `START-WINDOWS.cmd`. Run **VERIFY-GROQ.cmd** separately, then click **Refresh**. A saved Windows key from V6.1 works. With no key, use **SETUP-AI.cmd** first. The live test consumes up to five API calls in addition to the setup check. Quotas and charges depend on your own provider plan.
+
+**Bundled run** is a measured Linux run included with V7.2. **Local run** reads the newer report from your own launcher. Refresh reads saved results. Export JSON downloads the selected suite, including rows hidden by the filters. The dashboard offers no remote test execution. Do not enable `TWIGGY_LOCAL_REPORTS` on a public service.
+
+### What live verification means
+
+`python run_local.py --verify-groq` starts a temporary loopback server and an isolated database. The script requests Hyderabad biryani, checks a follow-up about the quickest choice and searches for a mild peanut-free dosa in Hindi, Telugu and Hinglish. It consumes the streamed planner and tool events, checks returned items against the catalogue and verifies the cart and order history stay empty. A successful search needs both a model tool decision and a matching answer. A local fallback, missing key, wrong tool, failed assertion or skipped check cannot count as a pass. If the model returns only one suitable biryani, the comparison is skipped and the run is incomplete.
+
+A provider outage, rejected key or quota error stops further calls. Review the reason on the individual case. Provider token counts are displayed when returned. Billing is unknown. The packaged project contains no live Groq result. Unit tests simulate the provider and do not write a live result. `VERIFY-LIVE.cmd` separately checks a deployment you own with model calls off.
+
+## Start V7.2 with Groq AI
+
+**Private file option on Windows.** Double-click `EDIT-ENV.cmd`. Put your private key after `GROQ_API_KEY=` in the local `.env` file. Save, close and restart `START-WINDOWS.cmd`. The file lives beside `app.py` and is ignored by Git. It contains plaintext. Keep it out of zip files and screen recordings. Only commit the blank `.env.example`. Environment variables take priority over the local file. The Windows launcher then falls back to the saved encrypted key.
+
+**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. The Render template prompts for that value. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The included project has no hosted endpoint or private key.
+
+If SETUP-AI.cmd verified your V4 through V7.1 key on this Windows account, use **START-WINDOWS.cmd**. The launcher reads the same private credential. Leave AI off to use the local planner. [Upgrade and database instructions](START-HERE.txt).
 
 On Windows with Python 3.10–3.12, stop the previous server and extract the ZIP into a fresh folder. Get a free-plan [Groq API key](https://console.groq.com/keys). Double-click **SETUP-AI.cmd**, enter your key only in its masked prompt and wait for **GROQ VERIFIED**. The browser opens automatically. Turn on **Groq AI** above the composer. For later sessions use **START-WINDOWS.cmd**. [Full Windows guide](START-HERE.txt).
 
@@ -23,7 +62,13 @@ python -m uvicorn app:app --host 127.0.0.1 --port 3000
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [the app](http://127.0.0.1:3000/) or [the HTTP reference](http://127.0.0.1:3000/docs). The catalogue loads from the included JSON. SQLite initializes automatically. The optional `TWIGGY_DB` environment variable changes the database path. See [.env.example](.env.example) for sample values. The app reads a local `.env` on startup. Host environment variables take precedence.
 
-**Test access.** Opening the app creates an isolated demo session with a ₹500 vegetarian profile in Bengaluru. Click the account icon to create a login with a test email and a password of at least eight characters. A new account copies the guest preferences and starts with an empty cart. Sign out and back in to test persistence. No shared passwords are embedded in the project.
+**Test access.** Create your own test login as described above. Each account has separate chats, carts and orders. There is no shared password. The web client uses an HttpOnly session cookie and a session-specific request header. REST clients can still POST email and password as JSON to `/api/signup` or `/api/login` to obtain a bearer token. Check `GET /api/profile` with that token. If `onboarded` is false, send an authenticated `PUT /api/onboarding` with all five fields, for example
+
+```json
+{"city":"Hyderabad","address":"HITEC City","diet":"eggetarian","allergens":["peanut"],"budget":375}
+```
+
+Later edits use `PUT /api/profile`. For the competition MCP client, `POST /api/eval/token` creates an isolated, ready-to-use profile. It never starts a website session. The read-only synthetic dashboard at `/evals` remains public.
 
 Try “Something spicy under ₹300 in 30 minutes, no peanuts”. The local dataset yields a ₹272 dosa with an 18-minute ETA. “Make it two” should keep the original line because ₹544 exceeds the request. “Review cart” shows the price and address. “Yes” places a simulated order. For a swap demo, start with an empty cart and a ₹1,500 budget, then try “spicy paneer”, “make it two” and “swap the paneer for something less spicy”.
 
@@ -65,7 +110,7 @@ The local parser understands selected words and sentence patterns. Groq can inte
 ![Review with a delivery estimate and map](docs/Checkout.png)
 
 - **Talk** sends finalized speech after your selected pause and resumes listening after a spoken reply. The optional “send it” shortcut sends a finalized phrase immediately. An idle microphone times out after 45 seconds. Turn off Talk for manual dictation.
-- **Chats** shows private conversation history. Sign in before starting a conversation to keep it across sessions. A guest session stays separate from a registered account. Deleting a conversation removes its messages, leaving orders intact. Restored conversations display earlier recommendations as history. New requests use the active cart and current preferences. An old transcript cannot authorize checkout.
+- **Chats** shows private conversation history. Your conversations are available on your next login. Deleting a conversation removes its messages, leaving orders intact. Restored conversations display earlier recommendations as history. New requests use the active cart and current preferences. An old transcript cannot authorize checkout.
 - **Orders** shows past purchases, amounts, timestamps, progress and eligible cancellations. New simulated orders include a map of the original delivery estimate. Previously placed V4 orders lack that snapshot. The order timeline runs for 60 seconds.
 - **Map** shows the restaurant, approximate area, rating, prep time and direct distance. The default destination is the city centre. Pick the city and then use **Use my current location** or enter coordinates in Preferences for a specific point. The application receives the coordinates on save. A typed address is a label. Saving preferences clears the cart.
 - **Browse menus** can sort eligible options by rating, proximity, ETA or price. **Change budget** edits only the current cart, preserves allergy exclusions and never overrides the saved profile limit. A cap below the current total leaves the cart unchanged.
@@ -130,7 +175,7 @@ MCP Inspector CLI 2.20.0 passed strict discovery of all eleven tools and a local
 - Cuisine, vegetarian, rating, price, spice and ETA filters. Addresses accept optional coordinates. City-centre coordinates are the default. The dataset's seven allergen labels are the available evidence. Cross-contact is unknown.
 - Streaming web chat, expandable tool trace, cart editing, one-question clarification, separate approval, recent meals and live order events. The local language planner uses patterns and catalogue vocabulary. Unfamiliar phrasing, complex substitutions and combined requests can fail. The app supports repeating a single-line meal into an empty cart.
 - Some Hinglish expressions such as “teekha 300 se kam”, “do dosa” and “haan”, plus a time-based suggestion using Indian time. Voice dictation fills the composer for review. Spoken replies are optional. Speech depends on browser support, permission and a secure context. Microphone and audio hardware were not verified.
-- Group orders use a 15-minute link. Start a cart with a ₹1,500 budget and invite a friend from the cart. Open the link in a separate private browser session. Each guest account can add one selection after dietary filtering. The host must review the updated cart. Anyone with the link can join while it is active. Keep the link private.
+- Group orders use a 15-minute link. Start a cart with a ₹1,500 budget and invite a friend from the cart. Open the link in a separate private browser session. Each guest account can add one selection after dietary filtering. The host must review the updated cart. Sign in or complete signup in the same tab to join before the invitation expires. The restaurant delivers to the host. Keep the link private.
 - All deliveries are simulated. See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram, transaction design and limitations.
 
 ## Optional model tool calling
@@ -143,39 +188,45 @@ The default local mode uses the catalogue and rules. With **Groq AI** enabled, G
 
 **Manual or hosted setup.** Put `GROQ_API_KEY` in your server environment secrets and restart the server. Locally, direct Uvicorn users can use an ignored `.env` copied from `.env.example`. Optionally override `GROQ_MODEL` with a Groq model supporting function calls. The Groq key only goes to the fixed Groq HTTPS endpoint. A legacy compatible Chat Completions provider can be selected with `TWIGGY_MODEL_BASE`, `TWIGGY_MODEL` and `TWIGGY_MODEL_KEY` when no Groq key is present.
 
-**Limits.** Confirm [current free limits](https://console.groq.com/docs/rate-limits) in your own Groq account. A shared per-process cap of 8 attempts per minute and 90 per rolling day limits usage. It resets on restart. Provider token and organization quotas can be lower. Missing credentials, invalid responses, provider errors and timeouts allow local search. A 429 pauses provider attempts for a minute. On a public service rate-limit chat and account creation at the gateway and set provider-side spending limits. Anyone with an evaluation account can use that service's AI quota. Hosting is separate from the Groq free plan.
+**Limits.** Confirm [current free limits](https://console.groq.com/docs/rate-limits) in your own Groq account. Each authenticated user can attempt four planner calls per minute and 30 per rolling day, within a shared cap of eight per minute and 90 per rolling day. These counters are local to one process and reset on restart. A new account gets its own per-user counter. The shared cap still applies. Provider token and organization quotas can be lower. Missing credentials, invalid responses, provider errors and timeouts allow local search. A 429 pauses provider attempts for a minute. On a public service rate-limit chat and account creation at the gateway and set provider-side spending limits. Anyone with an evaluation account can use that service's AI quota. Hosting is separate from the Groq free plan.
 
 ## Reproduce the checks
 
-`python run_local.py --check` runs all five local stages, including a restart with the same temporary database. It writes `local-results.json`. The Windows shortcut calls the same routine. It leaves the application's normal database alone. Use the separate lifecycle and browser tests below for extra coverage.
+`python run_local.py --check` runs all five local stages, including a restart with the same temporary database. It writes `local-results.json` and `local-guardrails.json`. The Windows shortcut calls the same routine. It leaves the application's normal database alone. Use the separate lifecycle and browser tests below for extra coverage.
 
 Run the following commands from a second activated terminal with the server up. Each network script creates disposable test users and simulated orders.
 
 ```sh
 python -m pytest -q
 python smoke_mcp.py http://127.0.0.1:3000
-python safety_eval.py http://127.0.0.1:3000
-python evaluate.py --base http://127.0.0.1:3000 --out results.json
+python guardrails.py http://127.0.0.1:3000
+python evaluate.py --base http://127.0.0.1:3000 --out local-results.json
 python tests/lifecycle.py http://127.0.0.1:3000
 ```
 
 Optional browser checks require Playwright and Chromium. Run `python -m pip install playwright`, then `python -m playwright install chromium` if needed and `python tests/browser.py http://127.0.0.1:3000`. Set `CHROMIUM` to select a specific executable. Run `python tests/voice_browser.py http://127.0.0.1:3000` for a browser test with simulated speech input and output. It exercises automatic restarts across pauses, transcript corrections, sending, cancellation, permission errors, price comparisons and manual menu selection against the running server.
+
+Run `python tests/evals_browser.py http://127.0.0.1:3000` to exercise the dashboard using the included benchmark results. Use the port your launcher prints.
 
 ### Local results
 
 | Metric | Observed |
 | --- | ---: |
 | Sample tasks passed | 35/40 (87.5%) |
+| Unavailable requests safely refused, separate from task success | 5/5 |
 | Detected constraint violations | 0 |
-| Mean tool calls per task | 4.625 |
-| Mean chat latency per task | 156.2 ms |
+| Mean tool calls per task | 4.75 |
+| Mean chat latency per task | 192.1 ms |
+| P95 chat latency per task | 480.0 ms |
 | Model API spend | US$0 |
-| Automated tests | 75/75 |
-| Additional MCP safety scenarios | 15/15 |
+| Automated tests | 110/110 |
+| Additional MCP, REST and chat checks | 30/30 |
 
-[Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 15 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
+[Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 30 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
 
 Of 40 first turns, 17 produced previews and completed checkout, 6 asked a clarifying question and 17 refused the original request. Twelve refusals satisfied the case rubric. For the nonexistent Spice House 7, the evaluator accepts an exact-name rejection. A separate MCP check retrieves the actual injected R007 record. The benchmark checks observed carts and orders. It does not independently grade every suggested alternative or test unseen prompts.
+
+The availability check in `catalogue_audit.py` examines biryani dish names and dessert cuisine labels on open menus for the requested city. It does not call the agent or use case IDs. Only a proven zero count enters this separate metric. A safe refusal requires a read-only search, a refusal message, no selectable cart offer, no checkout approval, an empty cart, no orders and zero detected violations. This metric does not grade prose or prove coverage of every dish type. It adds no task points.
 
 Five misses remain. Case 5 asks for ten paneer biryanis in Pune with ₹400. The hard cap and catalogue prevent the requested high-value checkout. Cases 15 and 29 have no local open chicken biryani in Delhi and Pune. Cases 20 and 34 lack an eligible dessert in Mumbai and Hyderabad. Declining or suggesting a replacement does not earn an exact match in those cases. A separate test buys six D0001 servings for ₹2,058 and verifies both approvals. The real-time test observed all five statuses over 60 seconds. Browser tests passed at 1440 × 900 and 390 × 844.
 
@@ -184,13 +235,15 @@ Five misses remain. Case 5 asks for ten paneer biryanis in Pune with ₹400. The
 [render.yaml](render.yaml) is an untested hosting template for a single Python web service with a persistent disk. It specifies a paid plan. Check current pricing and disk availability before using it. An equivalent HTTPS host must support a long-running process, streamed responses and persistent writable storage.
 
 1. Deploy the repository root with `python -m pip install -r requirements.txt`. Run `python -m uvicorn app:app --host 0.0.0.0 --port "$PORT" --workers 1`. Set `TWIGGY_DB` to an existing mounted directory plus a filename such as `/var/data/twiggy.db`.
-2. Use `/health` for uptime checks. Allow the Authorization header and streaming responses without buffering. Apply sensible ingress limits to public sign-up and evaluation routes. Avoid a login wall in front of the app and MCP.
+2. Use `/health` for uptime checks. Forward cookies, the X-Twiggy-Web and Authorization headers and streaming responses without buffering. Apply sensible ingress limits to public sign-up and evaluation routes. Use the app’s login screen. Keep the evaluation token route and MCP reachable without an extra hosting login. Configure trusted HTTPS proxy headers for secure cookies.
 3. Test the final origin in a private browser, run `VERIFY-LIVE.cmd` against your own root HTTPS URL from outside the hosting network and verify persistence across a restart. The included measurements are local. Record hosted results separately if measured.
 
 4. For Render, choose **New → Blueprint**, connect your repository and inspect the service plan, monthly price and disk before confirming. After the first build, verify `/health`, the homepage and authenticated `/mcp`. Keep the database mount across deploys. Test a saved account and cart before and after a manual restart. The catalogue reloads from JSON on every boot. A database on an ephemeral filesystem can disappear on redeploy.
 5. `VERIFY-LIVE.cmd` checks health, MCP, safety scenarios and all sample intents, saving `live-results.json`. It creates demo data. A slow host can affect latency and the cancellation window. It does not restart your host.
 
 ### Browser regression checks
+
+For V7.2, use a disposable local database. Run `python tests/access_browser.py http://127.0.0.1:3000` with Playwright and Chromium. This checks both display sizes, password mismatch, required steps, allergy choices, budget validation, sign-out across tabs and saved preferences. The other ordering browser tests now create test accounts before opening the app. Run in small batches to respect the signup limit of ten per minute per IP.
 
 For the V6 checks, install Playwright separately with `python -m pip install playwright` and `python -m playwright install chromium`. With the local server running, use `python tests/meal_browser.py http://127.0.0.1:3000` for the meal editor, language selector, consent, memory and reload tests. Replace the port with the one from the launcher if needed. Also run `python tests/customer_browser.py http://127.0.0.1:3000`. It checks the long mixed-preference request, desktop and mobile selection, keyboard focus, an expandable activity trace, the order tracker and the snack follow-up. The test waits for actual simulation events. The sample evaluator also verifies the catalogue price, city, allergen labels and diet of structured alternatives when available.
 
@@ -217,3 +270,11 @@ For V6, Codex added the multilingual phrase layer, meal state and editor, factua
 
 
 For V6.1, Codex updated hands-free turn handling, explicit spoken approvals, biryani search, lunch ranking, documentation and tests. The old fallback dropped the dish family and could present unrelated rice. Regression tests cover four diets, several spellings, a price gap, native scripts and a follow-up that authorizes only a search. The Jain case now requires an honest refusal when no biryani has a Jain label. The original 40-case evaluator and catalogue are unchanged. Run `python tests/handsfree_browser.py http://127.0.0.1:3000` with Playwright and Chromium to simulate speech and exercise real chat requests. Local tests do not measure a physical microphone, recognition accuracy, Windows voices, or a live provider.
+
+
+For V7, Codex added the read-only report, extended the guardrail checks, added HTTP safeguards and a separate Groq verification command. The browser policy blocked a string-based wait in four older test scripts. Changing the tests to observe DOM state kept that policy in place. The local checks used Python 3.10 on Linux and simulated speech and provider responses. The user should record their own Windows and Groq results separately. No live Groq result or deployment is claimed for this build.
+
+
+For V7.1, Codex added consent-based alternative searches, independent catalogue diagnostics, per-user planner limits, the local key editor and regression tests. The first draft asked for a serving count but did not interpret a bare “4” correctly. A one-turn quantity prompt now handles it as a fresh search. Run `python tests/alternatives_browser.py http://127.0.0.1:3000` with Playwright to check desktop and mobile selection. Test the real model separately on your computer and document your own observations.
+
+For V7.2, Codex implemented the login and signup screens, four-step profile setup, server-side route checks, session cookies and regression tests. The two-tab browser test initially used a single-page Playwright context. Switching to an explicit shared browser context let the test verify sign-out in both tabs. Checks used a disposable SQLite database and Chromium on Linux. No personal credentials or provider keys are included.

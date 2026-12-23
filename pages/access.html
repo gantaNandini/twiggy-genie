@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#143e31" />
+    <meta name="twiggy-session" content="__SESSION_TAG__" />
+    <title>Twiggy Genie · Log in</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/entry.css" />
+    <script src="/static/session.js" defer></script>
+    <script src="/static/access.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <div class="brand">
+          <img src="/static/mark.svg" width="43" height="43" alt="" />Twiggy
+          <em>Genie</em>
+        </div>
+        <div class="headline">
+          Good food,<br /><em>one chat away.</em>
+          <svg viewBox="0 0 70 60" aria-hidden="true">
+            <path
+              d="M35 6Q35 29 56 30Q35 31 35 55Q33 32 14 30Q33 29 35 6M57 0Q57 11 66 12Q57 13 57 24Q56 13 47 12Q56 11 57 0M10 38Q10 47 18 48Q10 49 10 58Q9 49 2 48Q9 47 10 38"
+            />
+          </svg>
+        </div>
+      </aside>
+      <main>
+        <div class="auth panel">
+          <h1 id="welcome">Welcome back</h1>
+          <p class="lead" id="intro">Log in to your Twiggy Genie account.</p>
+          <form id="credentials">
+            <label for="email">Email address</label>
+            <div class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="200"
+                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <label for="password">Password</label>
+            <div class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2" />
+                <path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2" />
+              </svg>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                minlength="8"
+                maxlength="128"
+                autocomplete="current-password"
+                placeholder="Your password"
+                required
+              />
+              <button
+                type="button"
+                id="reveal"
+                class="eye"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path id="slash" d="m3 3 18 18" />
+                </svg>
+              </button>
+            </div>
+            <div id="again" hidden>
+              <label for="confirm">Confirm password</label>
+              <div class="input">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m4 12 5 5 11-11" />
+                </svg>
+                <input
+                  id="confirm"
+                  type="password"
+                  minlength="8"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  placeholder="Repeat your password"
+                  disabled
+                />
+              </div>
+            </div>
+            <p class="error" role="alert" id="error"></p>
+            <button class="submit" id="submit">
+              <span id="action">Log in</span
+              ><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+            </button>
+          </form>
+          <p class="switch">
+            <span id="prompt">New to Twiggy?</span>
+            <button id="mode">Create account</button>
+          </p>
+        </div>
+        <div class="foot">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6" /></svg
+          >Simulated orders only. No real payments.
+        </div>
+      </main>
+    </div>
+    <noscript>Turn on JavaScript to use Twiggy Genie.</noscript>
+  </body>
+</html>

@@ -480,10 +480,7 @@ async def biryani_gap(call, plan, state, profile, cart, rid, qty, limit, remaini
     if response.get("alternatives"):
         change = response["alternatives"][0]
         response["message"] += " Would you like to " + change["title"].lower() + "?"
-    elif wanted != "biryani":
-        response["message"] += " Would you like to see other types of biryani?"
-        response["suggestions"] = ["Suggest biryani"]
-    else:
+    elif cart["items"] or rid:
         response["message"] += (
             " Try a different dish or use Edit meal to review the filters."
         )

@@ -56,8 +56,7 @@ function button(label, parent, action, cls = "link") {
   el.onclick = action;
   return el;
 }
-let token = sessionStorage.getItem("twiggy"),
-  profile,
+let profile,
   email,
   approval = null,
   checkoutKind = null,
@@ -65,12 +64,6 @@ let token = sessionStorage.getItem("twiggy"),
   spoken = false,
   timer;
 const follows = new Map();
-const defaultProfile = {
-  city: "Bengaluru",
-  diet: "veg",
-  budget: 500,
-  allergens: [],
-};
 function toast(message) {
   clearTimeout(timer);
   $("toast").hidden = false;
@@ -79,13 +72,14 @@ function toast(message) {
 }
 async function request(path, body, method, signal) {
   const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = "Bearer " + token;
+  headers["X-Twiggy-Web"] = TwiggySession.tag;
   const response = await fetch("/api/" + path, {
     method: method || (body ? "POST" : "GET"),
     headers,
     body: body ? JSON.stringify(body) : null,
     signal,
   });
+  if (response.status === 401) TwiggySession.refresh();
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     const message = Array.isArray(error.detail)
@@ -369,6 +363,13 @@ async function send(message, fromInput = false, adjust = null) {
           words.append(data);
         } else if (kind === "answer") {
           received = true;
+          if (!box.querySelector(".modelBadge"))
+            make(
+              "small",
+              "Local planner",
+              box.querySelector(".stamp"),
+              "modelBadge local",
+            );
           if (!count) details.remove();
           else {
             details.hidden = false;
@@ -440,6 +441,7 @@ async function send(message, fromInput = false, adjust = null) {
             (data.kind === "refused" && !data.offer)
           ) {
             const actions = make("div", "", box, "suggestions");
+            if (data.edit_meal) button("Edit meal", actions, () => editMeal());
             for (const prompt of data.suggestions || [])
               button(prompt, actions, () => send(prompt));
             if (data.retry)
@@ -612,20 +614,8 @@ function preferences() {
     }
   };
 }
-async function start(newToken) {
-  if (newToken) {
-    setThread(null);
-    token = newToken;
-    sessionStorage.setItem("twiggy", token);
-    for (const control of follows.values()) control.abort();
-    clearApproval();
-    $("messages").replaceChildren();
-    $("welcome").hidden = false;
-    $("shortcuts").hidden = true;
-  }
+async function start() {
   try {
-    if (!token)
-      return await start((await api("eval/token", defaultProfile)).token);
     const account = await api("profile");
     ({ profile, email } = account);
     $("modelSwitch").hidden = !account.model_available;
@@ -638,7 +628,7 @@ async function start(newToken) {
     renderProfile();
     loadTaste();
     await renderCart();
-    if (!newToken && threadId && !inviteCode) {
+    if (threadId && !inviteCode) {
       try {
         await restoreThread(threadId);
       } catch {
@@ -651,42 +641,27 @@ async function start(newToken) {
       await guestMenu();
     } else if ((await api("group/status")).live) await watchGroup();
   } catch (e) {
-    if (e.status === 401) {
-      sessionStorage.removeItem("twiggy");
-      token = null;
-      return start();
-    }
     toast(e.message);
   }
 }
 $("account").onclick = () => {
-  if (busy) return;
-  if (email) {
-    modal("Your account");
-    button("Food memory", $("content"), memoryDialog);
-    make("p", email, $("content"));
-    button("Sign out", $("content"), async () => {
-      await api("logout", {});
-      sessionStorage.removeItem("twiggy");
-      location.reload();
-    });
-    return;
-  }
-  const form = modal("Save chats and orders", "loginTemplate");
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const mode = e.submitter.value,
-      data = Object.fromEntries(new FormData(form));
-    if (mode === "signup") data.profile = profile;
-    try {
-      const auth = await api(mode, data);
-      await start(auth.token);
-      $("modal").close();
-      toast("Signed in");
-    } catch (e) {
-      $("formError").textContent = e.message;
-    }
-  };
+  if (busy || !email) return;
+  modal("Your account");
+  make("p", email, $("content"));
+  button("Food memory", $("content"), memoryDialog);
+  button(
+    "Sign out",
+    $("content"),
+    async () => {
+      try {
+        await api("logout", {});
+        TwiggySession.changed();
+      } catch (err) {
+        $("formError").textContent = err.message;
+      }
+    },
+    "primary",
+  );
 };
 $("history").onclick = () => library("purchases");
 $("chats").onclick = () => library("chats");

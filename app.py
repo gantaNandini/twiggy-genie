@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 from starlette.datastructures import Headers
@@ -18,7 +19,10 @@ import group
 import history
 import meal
 import planner
+import reporting
 import taste
+import web_session as web
+from security import Boundary
 from store import (
     ROOT,
     Diet,
@@ -47,6 +51,7 @@ async def lifespan(api):
 
 
 api = FastAPI(title="Twiggy Commerce", lifespan=lifespan)
+api.include_router(reporting.router)
 api.include_router(group.router)
 api.include_router(history.router)
 api.include_router(taste.router)
@@ -54,8 +59,8 @@ api.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
 @api.get("/", include_in_schema=False)
-def index():
-    return FileResponse(ROOT / "static/index.html")
+def index(request: Request):
+    return web.home(request)
 
 
 @api.get("/health")
@@ -85,22 +90,45 @@ def test_token(profile: Profile):
 
 
 @api.post("/api/signup")
-def signup(body: Signup):
-    return create(body.profile, body.email.lower(), body.password)
+def signup(body: Signup, request: Request):
+    if not body.password.strip():
+        raise Rule("Choose a password with a visible character.")
+    return web.signed_in(
+        request, create(body.profile, body.email.lower(), body.password)
+    )
 
 
 @api.post("/api/login")
-def signin(body: Credentials):
-    return login(body.email.lower(), body.password)
+def signin(body: Credentials, request: Request):
+    return web.signed_in(request, login(body.email.lower(), body.password))
 
 
 @api.post("/api/logout")
 def logout(request: Request):
     with db(True) as c:
         c.execute(
-            "DELETE FROM sessions WHERE digest=?",
-            (digest(request.headers["authorization"].split(" ")[1]),),
+            "DELETE FROM sessions WHERE digest=? AND owner=?",
+            (request.state.session_digest, uid.get()),
         )
+    response = JSONResponse({"ok": True})
+    if request.state.browser:
+        response.delete_cookie(web.COOKIE)
+    return response
+
+
+class FirstProfile(Profile):
+    city: str
+    address: str = Field(min_length=1, max_length=160, pattern=r"\S")
+    diet: Diet
+    allergens: list[str] = Field(max_length=24)
+    budget: int = Field(ge=0, le=100000, strict=True)
+
+
+@api.put("/api/onboarding")
+def onboard(data: FirstProfile):
+    values = data.model_dump()
+    values["address"] = values["address"].strip()
+    save_profile(Profile(**values), onboarding=True)
     return {"ok": True}
 
 
@@ -111,6 +139,8 @@ def profile():
     return {
         "profile": p,
         "email": row["email"],
+        "review_saved": p != Profile(),
+        "onboarded": bool(web.identity(uid.get())["ready"]),
         "model_available": planner.enabled(),
         "model_provider": planner.provider() if planner.enabled() else None,
     }
@@ -206,9 +236,9 @@ def place(body: Approval):
 
 class Turn(Schema):
     adjust: meal.Adjust | None = None
-    remember: bool = False
+    remember: bool = Field(False, strict=True)
     thread_id: str | None = Field(default=None, min_length=1, max_length=64)
-    use_model: bool = False
+    use_model: bool = Field(False, strict=True)
     message: str = Field(min_length=1, max_length=1200)
     approval: str | None = Field(default=None, max_length=128)
 
@@ -312,7 +342,7 @@ async def follow(order_id: str):
 PUBLIC = {"/api/eval/token", "/api/signup", "/api/login"}
 
 
-async def app(scope, receive, send):
+async def dispatch(scope, receive, send):
     path = scope.get("path", "")
     is_mcp = path.rstrip("/") == "/mcp"
     if (
@@ -322,28 +352,48 @@ async def app(scope, receive, send):
     ):
         return await api(scope, receive, send)
     headers = Headers(scope=scope)
-    owner = authenticate(headers.get("authorization", ""))
+    browser = not is_mcp and "authorization" not in headers
+    if browser:
+        raw = web.browser_token(Request(scope))
+        auth = "Bearer " + raw
+    else:
+        auth = headers.get("authorization", "")
+        raw = auth.partition(" ")[2]
+    owner = authenticate(auth)
+    account = web.identity(owner)
+    if browser and account and not account["email"]:
+        owner = None
     if not owner:
         return await JSONResponse(
             {"detail": "Valid bearer token required"},
             401,
             headers={"WWW-Authenticate": "Bearer"},
         )(scope, receive, send)
+    if not account["ready"] and (scope["method"], path) not in {
+        ("GET", "/api/profile"),
+        ("PUT", "/api/onboarding"),
+        ("POST", "/api/logout"),
+    }:
+        return await JSONResponse(
+            {"detail": "Complete your food preferences first."}, 403
+        )(scope, receive, send)
+    scope.setdefault("state", {}).update(browser=browser, session_digest=digest(raw))
     token = uid.set(owner)
     try:
         if is_mcp:
             await remote({**scope, "path": "/mcp"}, receive, send)
         else:
-
-            async def private_send(event):
-                if event["type"] == "http.response.start":
-                    event["headers"] = [
-                        (k, v)
-                        for k, v in event.get("headers", [])
-                        if k.lower() != b"cache-control"
-                    ] + [(b"cache-control", b"private, no-store")]
-                await send(event)
-
-            await api(scope, receive, private_send)
+            await api(scope, receive, send)
     finally:
         uid.reset(token)
+
+
+@api.exception_handler(RequestValidationError)
+async def invalid_input(request, exc):
+    # FastAPI's default includes invalid input, which can contain credentials.
+    return JSONResponse(
+        {"detail": "Invalid fields. Check required values, types and limits."}, 422
+    )
+
+
+app = Boundary(dispatch)

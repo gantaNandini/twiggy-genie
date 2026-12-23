@@ -192,11 +192,9 @@ function showAlternatives(parent, options) {
   );
 }
 async function loadTaste() {
-  const auth = token;
   $("personalRow").hidden = true;
   try {
     const t = await api("taste");
-    if (auth !== token) return;
     if (!t.enabled || !t.count) return;
     const specific = t.timely[0] || t.favourites[0][0];
     $("personalTitle").textContent = specific + " again?";

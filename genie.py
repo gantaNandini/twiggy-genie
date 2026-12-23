@@ -7,6 +7,7 @@ import time
 from mcp.server.fastmcp.exceptions import ToolError
 
 import ai_menu
+import alternatives
 import delivery
 import meal
 import multilingual
@@ -242,6 +243,26 @@ def reply(kind, message, **extras):
 async def run(message, approval, emit, use_model=False, state=None, adjust=None):
     if state is None:
         state = {}
+    # Interpret a bare number as a serving count only immediately after
+    # asking that question. A price with currency is still a budget change.
+    if state.pop("awaiting_quantity", False) and not adjust:
+        number = re.fullmatch(
+            r"(?:for |make it )?(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen)(?: (?:people|servings?|portions?))?",
+            message.strip().lower().rstrip(".!"),
+        )
+        if number:
+            token = number[1]
+            servings = (
+                int(token)
+                if token.isdecimal()
+                else {**NUMBERS, "seven": 7, "eight": 8, "nine": 9}[token]
+            )
+            if not 1 <= servings <= 50:
+                state["awaiting_quantity"] = True
+                return reply(
+                    "clarify", "How many servings would you like, from 1 to 50?"
+                )
+            adjust = meal.Adjust(quantity=servings)
     # Edits can only initiate a fresh search. Never interpret the accompanying text as an action.
     if adjust:
         message = "Refresh meal choices"
@@ -385,6 +406,16 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             c.execute("UPDATE users SET pending=NULL WHERE id=?", (uid.get(),))
     try:
         packet = json.loads(offer_row["args"]) if offer_row else {}
+        if packet.get("related"):
+            if text in YES or text == alternatives.BUTTON.lower():
+                return await alternatives.show(call, packet, state, p, row["revision"])
+            packet = {}
+            offer_row = None
+        if text == alternatives.BUTTON.lower():
+            return reply(
+                "clarify",
+                "That search has expired. Which dish would you like to check again?",
+            )
         if packet.get("search_only"):
             # A yes to a search question only repeats discovery, never a cart action.
             if text in YES:
@@ -830,7 +861,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             not suggestion
             and packet.get("picks")
             and re.fullmatch(
-                r"(?:which|what)(?: one| of these)? (?:is |arrives |comes )?(?:the )?(?:quickest|fastest|soonest|cheapest|least expensive|mildest|least spicy)",
+                r"(?:which|what)(?: one)?(?: of (?:these|those|them))? (?:is |arrives |comes )?(?:the )?(?:quickest|fastest|soonest|cheapest|least expensive|mildest|least spicy)",
                 text,
             )
         ):
@@ -1343,6 +1374,10 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                         "meal": state,
                     },
                 )
+            elif not items and not rid and state.get("plan"):
+                return await alternatives.propose(
+                    call, gap, plan, state, p, cart, row["revision"], qty, limit
+                )
             elif gap.get("suggestions"):
                 gap["search_prompt"] = save_offer(
                     row["revision"], {"search_only": True}
@@ -1383,9 +1418,13 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         if plan["cuisine"] == "desserts":
             alternate = reply(
                 "refused",
-                f"I couldn’t find a dessert within your limits on our open {p.city} menus. Would you like to change your search?",
+                f"I couldn’t find a dessert within your limits on our open {p.city} menus.",
             )
             await meal.adjustments(call, alternate, state, p, cart)
+            if not items and not rid and state.get("plan"):
+                return await alternatives.propose(
+                    call, alternate, plan, state, p, cart, row["revision"], qty, limit
+                )
             return alternate
         note = (
             f" Your limit is ₹{limit} for the whole cart." if limit is not None else ""

@@ -4,7 +4,8 @@ import os
 import shutil
 import sys
 
-from playwright.sync_api import sync_playwright
+from browser_account import create_account
+from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as w:
     browser = w.chromium.launch(
@@ -16,6 +17,7 @@ with sync_playwright() as w:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000")
+        create_account(page)
         page.wait_for_selector(".empty", state="attached")
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
         page.locator(".prompts button").first.click()
@@ -54,6 +56,7 @@ with sync_playwright() as w:
         p.set_default_timeout(10000)
         p.on("pageerror", lambda e: errors.append(str(e)))
     host.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000")
+    create_account(host)
     host.wait_for_selector(".empty", state="attached")
     host.click("#city")
     host.fill("[name=budget]", "1500")
@@ -67,9 +70,10 @@ with sync_playwright() as w:
     url = host.locator('[aria-label="Group invitation"]').input_value()
     host.keyboard.press("Escape")
     guest.goto(url)
+    create_account(guest)
     guest.locator("#content .line button").first.click()
     guest.get_by_text("Done", exact=True).click()
-    host.wait_for_function("document.getElementById('count').textContent==='2'")
+    expect(host.locator("#count")).to_have_text("2", timeout=15000)
     host.wait_for_selector("#orderActions .primary", state="detached")
     assert not errors, errors
     print("Group invitation, guest addition and stale approval removal passed")

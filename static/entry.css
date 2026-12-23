@@ -1,0 +1,496 @@
+@font-face {
+  font-family: DM;
+  src: url(fonts/dm-sans.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(fonts/fraunces.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(fonts/italic.woff2);
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --ink: #163b30;
+  --green: #194e3b;
+  --muted: #63736b;
+  --line: #d5ded4;
+  --cream: #fafaf6;
+  --serif: Fraunces, Georgia, serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--cream);
+  font:
+    16px/1.5 DM,
+    Arial,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 650;
+}
+button:hover {
+  color: #327659;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid #a9cbaa;
+  outline-offset: 3px;
+}
+h1:focus {
+  outline: 0;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  padding: 20px;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 1700px;
+  margin: auto;
+}
+aside {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #113c30;
+  color: #fffef6;
+  padding: clamp(28px, 4vw, 70px);
+  padding-top: clamp(30px, 5vh, 62px);
+}
+aside::before {
+  content: "";
+  position: absolute;
+  inset: 36% 0 0;
+  background:
+    linear-gradient(#113c30 0%, rgba(17, 60, 48, 0.75) 11%, transparent 43%),
+    url("/static/food/daily.jpg") center 65% / cover;
+  z-index: -1;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font: 640 28px var(--serif);
+  letter-spacing: -1px;
+}
+.brand img {
+  margin-right: 12px;
+  background: #fffcf2;
+  border-radius: 14px;
+  padding: 2px;
+}
+.brand em {
+  font-weight: 500;
+  margin-left: 5px;
+}
+.headline {
+  position: relative;
+  width: fit-content;
+  margin-top: clamp(38px, 8vh, 108px);
+  font: 460 clamp(48px, min(5vw, 8.2vh), 82px) / 1.06 var(--serif);
+  letter-spacing: -0.045em;
+}
+.headline em {
+  color: #fadd94;
+  font-weight: 420;
+}
+.headline svg {
+  position: absolute;
+  width: 1.05em;
+  height: 1em;
+  stroke: none;
+  fill: #fadd94;
+  top: -0.36em;
+  right: 0;
+}
+main {
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 55px 22px 72px;
+}
+.panel {
+  width: min(100%, 426px);
+  animation: appear 0.3s ease-out;
+}
+@keyframes appear {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font: 540 clamp(37px, 3.4vw, 54px) / 1.16 var(--serif);
+  letter-spacing: -0.045em;
+}
+.lead {
+  color: var(--muted);
+  margin: 10px 0 30px;
+  font-size: 16px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 21px 0 8px;
+}
+.input,
+select,
+#address {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  min-height: 53px;
+  background: #fff;
+  padding: 0 16px;
+  gap: 12px;
+  box-shadow: 0 2px 4px #173b2b03;
+}
+.input:focus-within,
+select:focus,
+#address:focus {
+  border-color: #22684b;
+  box-shadow: 0 0 0 3px #dbe9db;
+  outline: 0;
+}
+.input svg {
+  color: #668173;
+  flex-shrink: 0;
+}
+.input input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  height: 51px;
+  padding: 0;
+}
+input::placeholder {
+  color: #85928a;
+}
+.eye {
+  display: grid;
+  place-items: center;
+  min-width: 35px;
+  height: 40px;
+  margin-right: -8px;
+}
+.eye[aria-pressed="false"] #slash {
+  display: none;
+}
+.submit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--green);
+  color: white;
+  border-radius: 13px;
+  height: 54px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 620;
+}
+.auth .submit {
+  margin-top: 28px;
+}
+.submit:hover {
+  background: #246347;
+  color: white;
+}
+.switch {
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 25px;
+}
+.switch button {
+  color: var(--green);
+  margin-left: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.foot {
+  position: absolute;
+  bottom: 21px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.foot svg {
+  width: 16px;
+}
+.error:not(:empty) {
+  color: #9c3921;
+  background: #ffefe6;
+  padding: 11px 14px;
+  font-size: 14px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.setup {
+  width: min(100%, 486px);
+}
+.setup h1 {
+  font-size: clamp(32px, 3.1vw, 44px);
+}
+.between,
+.buttons,
+#amounts,
+.meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.between {
+  font-size: 14px;
+}
+#progress {
+  font-weight: 650;
+}
+#logout,
+#back {
+  color: #63736b;
+}
+.meter {
+  margin: 13px 0 32px;
+  gap: 6px;
+}
+.meter i {
+  height: 5px;
+  border-radius: 10px;
+  background: #e3e9df;
+  flex: 1;
+}
+.meter .done {
+  background: #27704f;
+}
+small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 13px;
+}
+.buttons {
+  margin-top: 28px;
+  gap: 24px;
+}
+#back {
+  padding: 14px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+.grid label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 15px;
+}
+.grid label:has(:checked),
+#amounts button[aria-pressed="true"] {
+  border-color: #28744e;
+  background: #eaf3e7;
+}
+.grid input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+  margin: 0;
+}
+.grid small {
+  font-weight: 400;
+  margin-top: 3px;
+}
+#diets label {
+  align-items: flex-start;
+  min-height: 94px;
+}
+#diets input {
+  margin-top: 3px;
+}
+.money strong {
+  font-size: 21px;
+  font-weight: 500;
+}
+#amounts {
+  margin-top: 12px;
+  gap: 7px;
+}
+#amounts button {
+  font-size: 14px;
+  flex: 1;
+  padding: 8px 1px;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+#review {
+  margin-top: 24px;
+  padding: 17px;
+  background: #eef1e9;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+#review p {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #4c6155;
+}
+#edit {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 43% 57%;
+    padding: 14px;
+  }
+  .headline {
+    font-size: 4.8vw;
+  }
+  aside {
+    padding-inline: 25px;
+  }
+  main {
+    padding-inline: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .layout {
+    display: block;
+    padding: 12px;
+  }
+  aside {
+    display: flex;
+    border-radius: 20px;
+    align-items: center;
+    padding: 24px;
+    height: 124px;
+  }
+  aside::before {
+    inset: 0 0 0 30%;
+    background:
+      linear-gradient(90deg, #113c30 3%, transparent 100%),
+      url("/static/food/daily.jpg") center 60% / cover;
+  }
+  .headline {
+    display: none;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    margin-right: 8px;
+  }
+  main {
+    padding: clamp(30px, 6vh, 60px) 12px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .foot {
+    position: static;
+    margin-top: 40px;
+    font-size: 12px;
+  }
+  .lead {
+    margin-bottom: 24px;
+  }
+  .grid label {
+    padding: 13px 10px;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .grid small {
+    font-size: 12px;
+  }
+  .meter {
+    margin-bottom: 22px;
+  }
+  main:has(.setup) {
+    padding-top: 27px;
+  }
+}
+@media (max-width: 405px) {
+  #diets {
+    grid-template-columns: 1fr;
+  }
+  #diets label {
+    min-height: 0;
+    padding: 10px 13px;
+  }
+  #diets small {
+    margin-top: 0;
+  }
+  #diets input {
+    margin-top: 8px;
+  }
+}

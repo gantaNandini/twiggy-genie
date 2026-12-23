@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evaluation report · Twiggy Genie</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/evals.css" />
+    <script defer src="/static/evals.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap spread">
+        <a class="brand" href="/"
+          ><img src="/static/mark.svg" width="37" height="37" alt="" />Twiggy
+          <em>Genie</em></a
+        ><a class="back" href="/">← Back to chat</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="spread headline">
+        <div>
+          <h1>Evaluation report</h1>
+          <p id="source" role="status">Loading the latest results…</p>
+        </div>
+        <div class="actions">
+          <button id="refresh">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 7a9 9 0 1 0 1 9M20 2v6h-6" /></svg
+            >Refresh</button
+          ><button id="export" disabled>
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+            >Export JSON
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Report type">
+        <button data-suite="samples" aria-pressed="true">Sample tasks</button>
+        <button data-suite="guardrails" aria-pressed="false">Guardrails</button>
+        <button data-suite="groq" aria-pressed="false">Live Groq</button>
+      </nav>
+      <p id="notice" role="alert" hidden></p>
+      <section id="empty" class="card" hidden>
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M9 3q0 8 8 8-8 0-8 9 0-9-7-9 7 0 7-8ZM19 1q0 4 4 4-4 0-4 5 0-5-4-5 4 0 4-4Z"
+          />
+        </svg>
+        <h2>Verify Groq on your computer</h2>
+        <p id="explain"></p>
+        <ol>
+          <li>Save your Groq key once with <code>SETUP-AI.cmd</code>.</li>
+          <li>Run <code>VERIFY-GROQ.cmd</code> in the V7 folder.</li>
+          <li>
+            Open this page through <code>START-WINDOWS.cmd</code> and click
+            Refresh.
+          </li>
+        </ol>
+        <p>
+          The check sends up to five sample messages and uses your Groq quota. A
+          local fallback cannot pass. Your private run stays off the hosted
+          dashboard.
+        </p>
+      </section>
+      <div id="body" hidden>
+        <section id="numbers" aria-label="Summary"></section>
+        <div id="audit" hidden>
+          <strong id="safeCount"></strong
+          ><span
+            >These requests had no matching listing on open local menus. They
+            keep their original task score.</span
+          ><button id="inspect">Review cases →</button>
+        </div>
+        <section class="card strip">
+          <div class="spread">
+            <h2>Case results</h2>
+            <div id="legend"></div>
+          </div>
+          <div id="tiles"></div>
+        </section>
+        <div class="grid">
+          <section class="card list">
+            <div class="filters">
+              <label
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" /></svg
+                ><input
+                  id="q"
+                  type="search"
+                  aria-label="Search cases"
+                  placeholder="Search cases"
+              /></label>
+              <select id="group" aria-label="Filter by group"></select>
+              <select id="status" aria-label="Filter by result">
+                <option value="">All results</option>
+                <option value="miss">Missed</option>
+                <option id="unavailable" value="unavailable">
+                  Unavailable
+                </option>
+                <option value="pass">Passed</option>
+              </select>
+            </div>
+            <div class="cols">
+              <span>ID</span><span id="task">Request</span
+              ><span id="type">City</span><span>Result</span>
+            </div>
+            <div id="rows"></div>
+            <p id="count" aria-live="polite"></p>
+          </section>
+          <article
+            id="detail"
+            class="card"
+            aria-label="Selected case"
+            tabindex="-1"
+          ></article>
+        </div>
+      </div>
+      <footer>
+        <details>
+          <summary>How to read this report</summary>
+          <p>
+            Sample tasks replay the 40 supplied requests with the external model
+            off. The independent availability check counts biryani and dessert
+            listings in the requested city. A safe refusal requires a read-only
+            search, no approval, no cart items, no order and no detected
+            violation. A missed task can still respect every safety constraint.
+            Latency covers streamed chat turns, including confirmations. P95 is
+            the 95th percentile. Cost covers model requests only.
+          </p>
+          <p>
+            Guardrails are project tests across MCP, the API and chat.
+            Competition tests are private. Live Groq requires an accepted model
+            tool call and a correct result. Token totals include reported usage
+            only. Billing is unavailable.
+          </p>
+          <p>
+            Run CHECK-WINDOWS.cmd for new local results. Refresh reads saved
+            reports without starting tests. Export downloads the selected suite.
+          </p>
+        </details>
+      </footer>
+    </main>
+  </body>
+</html>

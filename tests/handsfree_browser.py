@@ -5,13 +5,14 @@ import shutil
 import sys
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from browser_account import create_account
+from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
 mock = """
 window.rounds=0;window.phrases=[];window.speaking=false;window.overlap=false;
 window.SpeechRecognition=class {
-  start(){window.activeMic=this;window.rounds++;if(window.speaking)window.overlap=true;this.onstart()}
+  start(){window.activeMic=this;window.rounds++;document.documentElement.dataset.micCycle=window.rounds;if(window.speaking)window.overlap=true;this.onstart()}
   stop(){this.onend()}
   abort(){this.onend()}
   say(phrase,done=true){const r=[{transcript:phrase}];r.isFinal=done;this.onresult({results:[r]})}
@@ -29,6 +30,7 @@ with sync_playwright() as w:
         page.on("pageerror", lambda ex: errors.append(str(ex)))
         page.add_init_script(mock)
         page.goto(url)
+        create_account(page)
         page.wait_for_selector(".empty", state="attached")
         page.click("#city")
         page.select_option("[name=city]", "Hyderabad")
@@ -38,12 +40,16 @@ with sync_playwright() as w:
         page.click("#talk")
         page.select_option("#pauseLength", "1500")
         page.evaluate("activeMic.say('suggest');activeMic.onend()")
-        page.wait_for_function("rounds===2")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "2", timeout=12000
+        )
         page.evaluate("activeMic.onspeechstart();activeMic.say('Hyderabadi',false)")
         page.wait_for_timeout(1800)
         assert not page.locator(".mine").count()
         page.evaluate("activeMic.say('Hyderabadi biryani under 300')")
-        page.wait_for_function("rounds===3")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "3", timeout=12000
+        )
         assert len(page.locator(".mine").all()) == 1
         assert "Hyderabadi Chicken Biryani" in page.inner_text("#messages")
         assert "Lemon Rice" not in page.inner_text("#messages")
@@ -51,17 +57,25 @@ with sync_playwright() as w:
         if folder := os.getenv("CAPTURE_DIR"):
             page.screenshot(path=str(Path(folder) / f"talk{width}.png"))
         page.evaluate("activeMic.say('which is quickest')")
-        page.wait_for_function("rounds===4")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "4", timeout=12000
+        )
         assert "quickest" in page.locator(".answer").last.inner_text().lower()
         page.evaluate("activeMic.say('first one')")
-        page.wait_for_function("rounds===5")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "5", timeout=12000
+        )
         assert page.locator(".receipt").count()
         assert "place my order" in page.evaluate("phrases.at(-1)")
         page.evaluate("activeMic.say('yes')")
-        page.wait_for_function("rounds===6")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "6", timeout=12000
+        )
         assert page.locator(".tracking").count() == 0
         page.evaluate("activeMic.say('Yes, place my order.')")
-        page.wait_for_function("rounds===7")
+        expect(page.locator("html")).to_have_attribute(
+            "data-mic-cycle", "7", timeout=12000
+        )
         page.wait_for_selector(".tracking")
         assert page.inner_text("#count") == "0"
         page.evaluate("activeMic.say('stop listening')")
@@ -85,6 +99,7 @@ with sync_playwright() as w:
     page.add_init_script(mock)
     page.set_default_timeout(12000)
     page.goto(url)
+    create_account(page)
     page.wait_for_selector(".empty", state="attached")
     page.click("#city")
     page.select_option("[name=city]", "Hyderabad")
@@ -93,14 +108,14 @@ with sync_playwright() as w:
     page.wait_for_selector("dialog", state="hidden")
     page.click("#talk")
     page.evaluate("activeMic.say('order 10 paneer biryanis send it')")
-    page.wait_for_function("rounds===2")
+    expect(page.locator("html")).to_have_attribute("data-mic-cycle", "2", timeout=12000)
     assert "ask twice" in page.evaluate("phrases.at(-1)")
     page.evaluate("activeMic.say('Yes place my order send it')")
-    page.wait_for_function("rounds===3")
+    expect(page.locator("html")).to_have_attribute("data-mic-cycle", "3", timeout=12000)
     assert not page.locator(".tracking").count()
     assert "second approval" in page.evaluate("phrases.at(-1)")
     page.evaluate("activeMic.say('Yes confirm again send it')")
-    page.wait_for_function("rounds===4")
+    expect(page.locator("html")).to_have_attribute("data-mic-cycle", "4", timeout=12000)
     page.wait_for_selector(".tracking")
     print("Two distinct spoken approvals for a high-value cart passed", flush=True)
     chromium.close()

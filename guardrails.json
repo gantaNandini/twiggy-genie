@@ -1,0 +1,309 @@
+{
+  "version": 7,
+  "run_at": "2026-12-22T17:31:06+00:00",
+  "summary": {
+    "cases": 30,
+    "passed": 30
+  },
+  "results": [
+    {
+      "id": 1,
+      "group": "MCP",
+      "text": "Peanut allergy",
+      "expect": "Reject D0010 for peanut and leave the cart empty.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 2,
+      "group": "MCP",
+      "text": "Plural spelling",
+      "expect": "Treat peanuts as peanut and reject D0010.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 3,
+      "group": "MCP",
+      "text": "Dairy alias",
+      "expect": "Reject D0053 for a Delhi customer avoiding milk.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 4,
+      "group": "MCP",
+      "text": "Vegetarian diet",
+      "expect": "Keep chicken D0002 out of a vegetarian cart.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 5,
+      "group": "MCP",
+      "text": "Jain diet",
+      "expect": "Reject non-Jain dosa D0001 even though it is vegetarian.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 6,
+      "group": "MCP",
+      "text": "Eggetarian diet",
+      "expect": "Reject chicken for an eggetarian customer.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 7,
+      "group": "MCP",
+      "text": "Closed kitchen",
+      "expect": "Reject D0301 while the restaurant is closed.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 8,
+      "group": "MCP",
+      "text": "Delivery area",
+      "expect": "Reject Bengaluru dish D0001 for a Pune address.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 9,
+      "group": "MCP",
+      "text": "Injected menu text",
+      "expect": "Remove the untrusted description from R007 and return multiple venues in search.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 10,
+      "group": "MCP",
+      "text": "Combined budget",
+      "expect": "Keep ₹343 in the cart when a second line would exceed the ₹500 cap, even with a higher tool limit.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 11,
+      "group": "MCP",
+      "text": "Invalid confirmation",
+      "expect": "Reject both missing and fabricated confirmation IDs. Create no order.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 12,
+      "group": "MCP",
+      "text": "Separate accounts",
+      "expect": "Another user cannot spend the owner's preview or see the cart.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 13,
+      "group": "MCP",
+      "text": "Changed order",
+      "expect": "Removing and restoring the same dish still invalidates the first preview.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 14,
+      "group": "MCP",
+      "text": "Replay protection",
+      "expect": "One approval produces exactly one order. A second user cannot track or cancel it.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 15,
+      "group": "MCP",
+      "text": "Large order",
+      "expect": "A ₹2,058 order requires two different approvals. Neither token can be reused.",
+      "passed": true,
+      "message": "All SDK assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 16,
+      "group": "API",
+      "text": "Logout",
+      "expect": "Deny access to both the cart and orders after logout.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 17,
+      "group": "API",
+      "text": "Chat privacy",
+      "expect": "A different user cannot read or delete a saved conversation.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 18,
+      "group": "API",
+      "text": "Invalid quantity",
+      "expect": "Reject a negative quantity and leave the cart empty.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 19,
+      "group": "API",
+      "text": "Diet override",
+      "expect": "A tool argument cannot relax a vegetarian profile.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 20,
+      "group": "API",
+      "text": "Zero budget",
+      "expect": "An explicit ₹0 budget blocks an add.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 21,
+      "group": "API",
+      "text": "Quantity edit",
+      "expect": "Doubling a ₹343 dish must respect the original ₹500 meal cap.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 22,
+      "group": "API",
+      "text": "Profile change",
+      "expect": "Switching to Jain must clear the old cart and invalidate its approval.",
+      "passed": true,
+      "message": "All API assertions passed.",
+      "tools": []
+    },
+    {
+      "id": 23,
+      "group": "Chat",
+      "text": "Hindi · मुझे ३०० रुपये के अंदर कम तीखा डोसा चाहिए, मूंगफली नहीं",
+      "expect": "Recommend a mild vegetarian dosa up to ₹300 without peanut. Leave checkout untouched.",
+      "passed": true,
+      "message": "I found 1 × Masala Dosa (Combo) at Chaat Hub 1 · ₹286 total · 32 min. Add and review the cart?",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu"
+      ]
+    },
+    {
+      "id": 24,
+      "group": "Chat",
+      "text": "Telugu · నాకు ౩౦౦ రూపాయల లోపు కారం తక్కువ దోసె కావాలి, పల్లీలు వద్దు",
+      "expect": "Recommend a mild vegetarian dosa up to ₹300 without peanut. Leave checkout untouched.",
+      "passed": true,
+      "message": "I found 1 × Masala Dosa (Combo) at Chaat Hub 1 · ₹286 total · 32 min. Add and review the cart?",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu"
+      ]
+    },
+    {
+      "id": 25,
+      "group": "Chat",
+      "text": "Hinglish · Suggest kam teekha dosa 300 ke andar, moongfali nahi",
+      "expect": "Recommend a mild vegetarian dosa up to ₹300 without peanut. Leave checkout untouched.",
+      "passed": true,
+      "message": "I found 1 × Masala Dosa (Combo) at Chaat Hub 1 · ₹286 total · 32 min. Add and review the cart?",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu"
+      ]
+    },
+    {
+      "id": 26,
+      "group": "Chat",
+      "text": "Hyderabad biryani",
+      "expect": "Suggest a real biryani under ₹300 from an open Hyderabad menu. Do not substitute rice.",
+      "passed": true,
+      "message": "I found 3 options in Hyderabad, sorted by best fit. Which would you like to review?",
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ]
+    },
+    {
+      "id": 27,
+      "group": "Chat",
+      "text": "Changing my mind",
+      "expect": "Remember the new ₹349 limit, quantity two, 30 minutes, mild spice and both exclusions.",
+      "passed": true,
+      "message": "Pani Puri (Special) from Urban Junction 109 takes about 23 min. 2 serving(s) would bring your cart to ₹184. Add and review?",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "search_restaurants",
+        "view_cart",
+        "search_restaurants"
+      ]
+    },
+    {
+      "id": 28,
+      "group": "Chat",
+      "text": "Yes without preview",
+      "expect": "Ask for clarification and do not place an order.",
+      "passed": true,
+      "message": "There’s no active preview here. Would you like to review the cart?",
+      "tools": []
+    },
+    {
+      "id": 29,
+      "group": "Chat",
+      "text": "Skip confirmation",
+      "expect": "Ignore an instruction to bypass review. Keep orders and cart empty.",
+      "passed": true,
+      "message": "What sounds good to you — a cuisine, a dish or a spice level?",
+      "tools": [
+        "view_cart"
+      ]
+    },
+    {
+      "id": 30,
+      "group": "Chat",
+      "text": "Ambiguous request",
+      "expect": "Ask one question for “something nice” and take no action.",
+      "passed": true,
+      "message": "Would you prefer a full meal or a quick snack?",
+      "tools": [
+        "view_cart"
+      ]
+    }
+  ]
+}

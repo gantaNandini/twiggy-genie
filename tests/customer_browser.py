@@ -5,6 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from browser_account import create_account
 from playwright.sync_api import sync_playwright
 
 server = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
@@ -32,6 +33,7 @@ with sync_playwright() as w:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(10000)
         page.goto(server)
+        create_account(page)
         page.wait_for_selector(".empty", state="attached")
         page.click("#city")
         page.select_option("[name=city]", "Hyderabad")

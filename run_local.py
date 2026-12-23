@@ -41,15 +41,20 @@ def ensure_dependencies():
 
 
 @contextmanager
-def server(db=None):
+def server(db=None, *, live_key=None):
     env = os.environ.copy()
     if db:
         env.update(
-            TWIGGY_DB=str(db), TWIGGY_MODEL_KEY="", TWIGGY_MODEL="", GROQ_API_KEY=""
+            TWIGGY_DB=str(db),
+            TWIGGY_MODEL_KEY="",
+            TWIGGY_MODEL="",
+            GROQ_API_KEY=live_key or "",
+            TWIGGY_LOCAL_REPORTS="0",
         )
     else:
+        env["TWIGGY_LOCAL_REPORTS"] = "1"
         try:
-            saved = setup_ai.load_key()
+            saved = setup_ai.configured_key()
         except (OSError, UnicodeError):
             saved = ""
             print("Cannot open saved key. Run SETUP-AI.cmd to reconnect.")
@@ -126,8 +131,8 @@ def verify():
         with server(db) as (base, _):
             print("2/5  Real MCP client over HTTP", flush=True)
             run("smoke_mcp.py", base)
-            print("3/5  MCP safety scenarios", flush=True)
-            run("safety_eval.py", base)
+            print("3/5  MCP, API and chat guardrails", flush=True)
+            run("guardrails.py", base)
             print("4/5  All 40 sample requests. Allow about one minute.", flush=True)
             run("evaluate.py", "--base", base, "--out", "local-results.json")
             summary = json.loads(
@@ -155,6 +160,11 @@ def verify():
         print(
             f"Sample tasks: {summary['passed']}/{summary['cases']}. Detected violations: {summary['violations']}."
         )
+        print(
+            f"Unavailable requests handled safely: {summary['safe_refusals']}/{summary['unavailable']}. These do not add points to task success."
+        )
+        if summary["safe_refusals"] != summary["unavailable"]:
+            sys.exit("Review availability checks in /evals before proceeding.")
         if summary["violations"] or summary["passed"] < 35:
             sys.exit("Review the failed cases before proceeding.")
 
@@ -196,11 +206,17 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--verify-groq", action="store_true")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--setup-ai", action="store_true")
     parser.add_argument("--check-ai", action="store_true")
     options = parser.parse_args()
     ensure_dependencies()
+    if options.verify_groq:
+        from live_groq import verify_groq
+
+        verify_groq(server)
+        return
     if options.check_ai:
         setup_ai.check()
         return
