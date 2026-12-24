@@ -12,6 +12,7 @@ import cart_feedback
 import delivery
 import dish_search
 import meal
+import multi
 import multilingual
 import planner
 from commerce import cap, change_meal_limit, diet_ok, mcp
@@ -710,6 +711,38 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                 "You already have a cart. Would you like to review it first?",
                 suggestions=["Review cart", "Clear cart"],
             )
+        wanted = [] if personal or adjust else multi.foods(text, parse)
+        if wanted:
+            whole = parse(text)
+            names = [multi.label(plan) for _, plan in wanted]
+            limit = cap(whole["max_total"], cart["budget"], p.budget)
+            picks = None
+            if not items:
+                picks = await multi.find(call, whole, wanted, limit)
+            if picks:
+                state.clear()
+                for dish, quantity in picks:
+                    await call(
+                        "add_to_cart",
+                        dish_id=dish["id"],
+                        quantity=quantity,
+                        max_total=whole["max_total"],
+                        **{
+                            k: whole[k]
+                            for k in ("exclude_allergens", "diet", "max_eta")
+                        },
+                    )
+                return await preview()
+            why = (
+                "Your cart already has a dish, so I’ll take these one at a time."
+                if items
+                else f"No single open restaurant in {p.city} has {' and '.join(names)} within your limits, and a cart holds one restaurant."
+            )
+            return reply(
+                "clarify",
+                f"{why} Which should I find first?",
+                suggestions=[f"Suggest {n}" for n in names],
+            )
         snack = bool(re.search(SNACK, text))
         # Listing labels for an existing selection is a read-only question.
         labels_only = bool(
@@ -1180,7 +1213,15 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         remaining = cart["total"] - (old["subtotal"] if old else 0)
         limit = cap(budget, cart["budget"])
         if limit is not None and limit <= remaining:
-            raise Rule("There’s no budget left for that addition.")
+            held = (
+                f"Your cart already holds ₹{remaining} and the limit for this request is ₹{limit}, "
+                "so there’s no budget left for that addition."
+            )
+            return reply(
+                "refused",
+                held + " Clear the cart to start a new order, or change the budget.",
+                suggestions=["Clear cart", "Review cart", "Change my cart budget"],
+            )
         max_price = (limit - remaining) // qty if limit is not None else None
         if "cheaper" in text and old:
             max_price = cap(max_price, old["price"] - 1)
@@ -1446,7 +1487,11 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         if dessert:
             alternate = reply(
                 "refused",
-                f"I couldn’t find a dessert within your limits on our open {p.city} menus.",
+                f"Your cart is from {cart['restaurant_name']}, which has no dessert within your limits, "
+                "and a cart holds one restaurant. Review it first or clear it to switch."
+                if items
+                else f"I couldn’t find a dessert within your limits on our open {p.city} menus.",
+                suggestions=["Review cart", "Clear cart"] if items else [],
             )
             await meal.adjustments(call, alternate, state, p, cart)
             if not items and not rid and state.get("plan"):

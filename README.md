@@ -2,6 +2,32 @@
 
 Food ordering demo for the Twiggy Genie v1 dataset. A web chat and remote MCP clients use the same eleven typed tools for 120 restaurants and 3,000 dishes in six cities. The service simulates purchases and deliveries. No payment or model key is required.
 
+## Live app and test access
+
+- Web app: https://twiggy-genie-liard.vercel.app
+- MCP endpoint: https://twiggy-genie-liard.vercel.app/mcp
+- Test login: choose **Create account**. Any unused test email works and no email is sent.
+- MCP test token (each call creates a fresh user, valid for 24 hours):
+
+```sh
+curl -sS -X POST https://twiggy-genie-liard.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+## Feature status
+
+| Requirement | Status |
+| --- | --- |
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server over Streamable HTTP | Done, tested with the MCP Python SDK and MCP Inspector |
+| M4 Genie agent | Done. Rule-based planner with optional Groq. Unfamiliar phrasing can fail |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, 35/40 (see Local results) |
+| G1 to G3 Trace, food memory, live tracking | Done |
+| Bonus: voice, Hinglish, group orders | Built. Voice not verified with a real microphone |
+
 ## V8.1 · Menu search and alternatives
 
 Search uses the supplied 3,000 dish rows and considers every open kitchen in the delivery city. Try “panir briyani”, “golgappa” or “ras malai”. Ask for several portions with a small budget to see a smaller feasible quantity, when available. Accepting a revised search leaves the cart unchanged.
@@ -57,7 +83,7 @@ A provider outage, rejected key or quota error stops further calls. Review the r
 
 **Private file option on Windows.** Double-click `EDIT-ENV.cmd`. Put your private key after `GROQ_API_KEY=` in the local `.env` file. Save, close and restart `START-WINDOWS.cmd`. The file lives beside `app.py` and is ignored by Git. It contains plaintext. Keep it out of zip files and screen recordings. Only commit the blank `.env.example`. Environment variables take priority over the local file. The Windows launcher then falls back to the saved encrypted key.
 
-**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. Enter it only in Vercel's private Production environment and redeploy. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The included project has no hosted endpoint or private key.
+**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. Enter it only in Vercel's private Production environment and redeploy. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The repository contains no private key.
 
 If SETUP-AI.cmd verified your V4 through V7.1 key on this Windows account, use **START-WINDOWS.cmd**. The launcher reads the same private credential. Leave AI off to use the local planner. [Upgrade and database instructions](START-HERE.txt).
 
@@ -235,7 +261,7 @@ Run `python tests/evals_browser.py http://127.0.0.1:3000` to exercise the dashbo
 | Mean chat latency per task | 271.6 ms |
 | P95 chat latency per task | 708.0 ms |
 | Model API spend | US$0 |
-| Automated tests | 143/143 |
+| Automated tests | 152/152 |
 | Additional MCP, REST and chat checks | 30/30 |
 
 [Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 30 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
@@ -255,7 +281,7 @@ Use [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md) for the two private environment variabl
 - V8.1 on local Linux with Python 3.10 and SQLite. The SDK smoke test and cart restart test passed. See the bundled results above. The two dependency warnings did not block the test run.
 - Earlier V8 run with local TLS PostgreSQL 16 on a disposable instance with Python 3.12. A second process recovered the session, profile, order, chat and cart. Two simultaneous requests used the same confirmation and only one succeeded. The MCP SDK, all 30 guardrail checks and 35 of 40 tasks passed with zero detected violations. Startup to health took 1.39 and 1.08 seconds on this machine. Those measurements exclude remote network and Neon wake time.
 - Earlier V8 build. The Vercel Python builder resolved app:app and packaged the local files. Browser checks used Chromium with desktop and phone viewports. No public deployment was tested in the package build.
-- Prior Windows V7.2 run reported by the participant after the Groq patch was 5/5 live synthetic cases. V8.1 production, hosted PostgreSQL and Groq need separate runs. Local fallbacks never earn a live pass.
+- Prior Windows V7.2 run reported by the participant after the Groq patch was 5/5 live synthetic cases. The public deployment was checked on 24 December 2026 (see DEVLOG.md). Local fallbacks never earn a live pass.
 
 To reproduce the PostgreSQL check in an isolated environment, set TWIGGY_TEST_DATABASE_URL to a disposable PostgreSQL database with TLS enabled and run `python tests/postgres_restart.py`. This creates test records. Never use the production branch. Use `python tests/conflict_browser.py http://127.0.0.1:3000` for the new blocked-cart flow.
 
@@ -267,37 +293,12 @@ For the V6 checks, install Playwright separately with `python -m pip install pla
 
 ## AI usage log
 
-OpenAI Codex generated the initial Python service, MCP registration, local dialogue policy, web interface, SVG artwork, tests, evaluation code and documentation from the supplied brief and dataset. It ran the listed local checks, corrected singular “no peanut” handling and fixed HTTP numeric query parsing. The original catalogue and sample intents are supplied data. No hidden competition tests were available.
+**OpenAI Codex** generated the initial service, MCP tools, web interface, tests, evaluation code and documentation from the supplied brief and dataset. Later versions used it for Groq integration, multilingual phrases, hands-free voice, history and food memory, security checks, onboarding, Vercel/PostgreSQL setup and dish discovery.
 
-Codex also generated the Windows launchers, optional model planner, group invitation flow, additional regression tests, deployment example and review guide. Local testing used Linux, the official MCP SDK, MCP Inspector and Chromium. The Windows batch shells, live hosting, real microphone, speaker output and a paid model connection remain unverified. Record personal review, testing, modifications and deployments separately in the development log.
+**Claude** helped on 24 December 2026 with live deployment checks, fixes for two-item requests and carried-over spice filters, and MCP Inspector testing.
 
+**My part:** I described the desired behaviour, chose free hosting on Vercel, set up the deployment and secrets, ran the Windows and live checks, and managed the repository.
 
-For the interface update, Codex reproduced the two recorded searches, replaced the one-phrase mic handler with a continuous session, added the menu browser and revised the order preview. Browser checks passed at desktop and mobile sizes with simulated speech events. The local results use the updated application. Food photos are from [Unsplash](static/food/CREDITS.txt). DM Sans and Fraunces are bundled with their respective licenses in [static/fonts](static/fonts).
+**Not yet verified:** physical microphone recognition and speaker output.
 
-
-The version 3 update used Codex for phrase handling, ranked suggestions, chat layout, animation, tracking and test coverage. The local evaluation identified a mismatch between an allergy refusal and its response classification. The updated workflow explicitly refuses the excluded ingredient, offers only filtered alternatives and validates them in the evaluator. The app still uses a local rule-based planner by default.
-
-
-For V4, Codex implemented the optional Groq client, structured questions and searches, menu ranking, setup wizard, interface status and tests. The integration tests simulated Groq responses, including quota failures, and exercised the real local server and MCP tools. The Windows setup and live provider remain to be verified on a Windows computer with a private key. The benchmark above measures local mode. Record your own live checks separately without keys, addresses or bearer tokens.
-
-
-For V5, Codex implemented transcript persistence, the history and budget controls, location and timing details, offline map rendering, voice sessions and the associated tests. It generated city sheets from attributed open map data and used Chromium with simulated speech and location events. The menu sort test exposed an incorrect variable reference that prevented result rendering. The correction was checked by opening a restaurant map and selecting dishes. The new browser checks are reproducible with `python tests/experience_browser.py http://127.0.0.1:3000`. They exercise the real local commerce service with simulated device input. No real microphone, Windows desktop, live Groq credential or public deployment was tested in this build.
-
-
-For V6, Codex added the multilingual phrase layer, meal state and editor, factual explanations, alternative searches, food memory and regression coverage. The customer described the desired behavior, including the Hyderabad request. During testing, including explanations inside a preview changed its equality with the cart. Moving those details into a separate response field fixed the mismatch. The model tests use simulated responses. Live Groq, actual speech recognition, Windows launchers, hosting and external scoring must be checked separately. Record your own tests, changes and remaining failures in your development log.
-
-
-For V6.1, Codex updated hands-free turn handling, explicit spoken approvals, biryani search, lunch ranking, documentation and tests. The old fallback dropped the dish family and could present unrelated rice. Regression tests cover four diets, several spellings, a price gap, native scripts and a follow-up that authorizes only a search. The Jain case now requires an honest refusal when no biryani has a Jain label. The original 40-case evaluator and catalogue are unchanged. Run `python tests/handsfree_browser.py http://127.0.0.1:3000` with Playwright and Chromium to simulate speech and exercise real chat requests. Local tests do not measure a physical microphone, recognition accuracy, Windows voices, or a live provider.
-
-
-For V7, Codex added the read-only report, extended the guardrail checks, added HTTP safeguards and a separate Groq verification command. The browser policy blocked a string-based wait in four older test scripts. Changing the tests to observe DOM state kept that policy in place. The local checks used Python 3.10 on Linux and simulated speech and provider responses. The user should record their own Windows and Groq results separately. No live Groq result or deployment is claimed for this build.
-
-
-For V7.1, Codex added consent-based alternative searches, independent catalogue diagnostics, per-user planner limits, the local key editor and regression tests. The first draft asked for a serving count but did not interpret a bare “4” correctly. A one-turn quantity prompt now handles it as a fresh search. Run `python tests/alternatives_browser.py http://127.0.0.1:3000` with Playwright to check desktop and mobile selection. Test the real model separately on your computer and document your own observations.
-
-For V7.2, Codex implemented the login and signup screens, four-step profile setup, server-side route checks, session cookies and regression tests. The two-tab browser test initially used a single-page Playwright context. Switching to an explicit shared browser context let the test verify sign-out in both tabs. Checks used a disposable SQLite database and Chromium on Linux. No personal credentials or provider keys are included.
-
-For V8, Codex prepared the Vercel configuration, PostgreSQL adapter and tests, changed the cart review UI, added hosted probes and drafted the documentation. The first local packaging check used the same directory for both input and output and truncated files in the disposable build copy. A new run used in-memory copies of inputs and verified the installed dependencies and bundled files. The participant chose the free hosting constraint and Vercel and retains control over repository changes, secrets, deployment and submission.
-
-
-For V8.1, Codex worked on a copy of the V8 package. It added name-based categories, spelling variants, quantity suggestions, independent sample checks, UI tests and this review. The first browser test incorrectly expected an egg-labelled brownie for a vegetarian profile. The revised browser test verifies exclusion and checks vegetarian aliases separately. The sample dataset remains unchanged. The participant controls their own review, commit and deployment.
+Development history: [DEVLOG.md](DEVLOG.md). Food photo [credits](static/food/CREDITS.txt); fonts and licences are in [static/fonts](static/fonts).

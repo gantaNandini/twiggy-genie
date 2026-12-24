@@ -26,3 +26,15 @@ def test_two_foods_are_seen(text):
 )
 def test_other_requests_are_left_alone(text):
     assert multi.foods(text, parse) == []
+
+
+def test_earlier_spice_is_not_carried_into_a_dessert_search():
+    import meal
+
+    empty = dict(query="", cuisine=None, restaurant=None, diet="veg", exclude_allergens=[],
+                 min_spice=0, max_spice=5, max_total=None, max_eta=None, min_rating=0, quantity=1)
+    prior = {"plan": dict(empty, min_spice=4), "snack": False}
+    plan, _ = meal.merge(dict(empty, query="dessert"), prior, "now a dessert", False, None)
+    assert (plan["min_spice"], plan["max_spice"]) == (0, 5)
+    plan, _ = meal.merge(dict(empty, query="paneer"), prior, "now paneer", False, None)
+    assert plan["min_spice"] == 4
