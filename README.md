@@ -2,6 +2,32 @@
 
 Food ordering demo for the Twiggy Genie v1 dataset. A web chat and remote MCP clients use the same eleven typed tools for 120 restaurants and 3,000 dishes in six cities. The service simulates purchases and deliveries. No payment or model key is required.
 
+## Live app and test access
+
+- Web app: https://twiggy-genie-liard.vercel.app
+- MCP endpoint: https://twiggy-genie-liard.vercel.app/mcp
+- Test login: choose **Create account**. Any unused test email works and no email is sent.
+- MCP test token (each call creates a fresh user, valid for 24 hours):
+
+```sh
+curl -sS -X POST https://twiggy-genie-liard.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+## Feature status
+
+| Requirement | Status |
+| --- | --- |
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server over Streamable HTTP | Done, tested locally with the MCP Python SDK |
+| M4 Genie agent | Done. Rule-based planner with optional Groq. Unfamiliar phrasing can fail |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, 35/40 (see Local results) |
+| G1 to G3 Trace, food memory, live tracking | Done |
+| Bonus: voice, Hinglish, group orders | Built. Voice not verified with a real microphone |
+
 ## V8 · Vercel and PostgreSQL
 
 [Deployment and live checks](DEPLOY-VERCEL.md) · [Architecture](ARCHITECTURE.md) · [Practice guide](WALKTHROUGH.md)
@@ -51,7 +77,7 @@ A provider outage, rejected key or quota error stops further calls. Review the r
 
 **Private file option on Windows.** Double-click `EDIT-ENV.cmd`. Put your private key after `GROQ_API_KEY=` in the local `.env` file. Save, close and restart `START-WINDOWS.cmd`. The file lives beside `app.py` and is ignored by Git. It contains plaintext. Keep it out of zip files and screen recordings. Only commit the blank `.env.example`. Environment variables take priority over the local file. The Windows launcher then falls back to the saved encrypted key.
 
-**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. Enter it only in Vercel's private Production environment and redeploy. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The included project has no hosted endpoint or private key.
+**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. Enter it only in Vercel's private Production environment and redeploy. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The repository contains no private key.
 
 If SETUP-AI.cmd verified your V4 through V7.1 key on this Windows account, use **START-WINDOWS.cmd**. The launcher reads the same private credential. Leave AI off to use the local planner. [Upgrade and database instructions](START-HERE.txt).
 
@@ -229,7 +255,7 @@ Run `python tests/evals_browser.py http://127.0.0.1:3000` to exercise the dashbo
 | Mean chat latency per task | 191.6 ms |
 | P95 chat latency per task | 517.9 ms |
 | Model API spend | US$0 |
-| Automated tests | 121/121 |
+| Automated tests | 129/129 |
 | Additional MCP, REST and chat checks | 30/30 |
 
 [Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 30 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
@@ -248,7 +274,7 @@ Use [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md) for the two private environment variabl
 
 - Local Linux, Python 3.10 and SQLite. See the bundled results above. The two dependency warnings did not block the test run.
 - Local TLS PostgreSQL 16 on a disposable instance with Python 3.12. A second process recovered the session, profile, order, chat and cart. Two simultaneous requests used the same confirmation and only one succeeded. The MCP SDK, all 30 guardrail checks and 35 of 40 tasks passed with zero detected violations. Startup to health took 1.39 and 1.08 seconds on this machine. Those measurements exclude remote network and Neon wake time.
-- The Vercel Python builder resolved app:app and packaged the local files. Browser checks used Chromium with desktop and phone viewports. No public deployment was tested in the package build.
+- The Vercel Python builder resolved app:app and packaged the local files. Browser checks used Chromium with desktop and phone viewports. The public deployment was checked separately on 24 December 2026 (see DEVLOG.md).
 - Prior Windows V7.2 run reported by the participant after the Groq patch was 5/5 live synthetic cases. V8 hosted Groq needs a separate run. Local fallbacks never earn a live pass.
 
 To reproduce the PostgreSQL check in an isolated environment, set TWIGGY_TEST_DATABASE_URL to a disposable PostgreSQL database with TLS enabled and run `python tests/postgres_restart.py`. This creates test records. Never use the production branch. Use `python tests/conflict_browser.py http://127.0.0.1:3000` for the new blocked-cart flow.
@@ -260,6 +286,8 @@ For V7.2, use a disposable local database. Run `python tests/access_browser.py h
 For the V6 checks, install Playwright separately with `python -m pip install playwright` and `python -m playwright install chromium`. With the local server running, use `python tests/meal_browser.py http://127.0.0.1:3000` for the meal editor, language selector, consent, memory and reload tests. Replace the port with the one from the launcher if needed. Also run `python tests/customer_browser.py http://127.0.0.1:3000`. It checks the long mixed-preference request, desktop and mobile selection, keyboard focus, an expandable activity trace, the order tracker and the snack follow-up. The test waits for actual simulation events. The sample evaluator also verifies the catalogue price, city, allergen labels and diet of structured alternatives when available.
 
 ## AI usage log
+
+On 24 December 2026, Claude helped check the live deployment and fix two-item requests and carried-over spice filters.
 
 OpenAI Codex generated the initial Python service, MCP registration, local dialogue policy, web interface, SVG artwork, tests, evaluation code and documentation from the supplied brief and dataset. It ran the listed local checks, corrected singular “no peanut” handling and fixed HTTP numeric query parsing. The original catalogue and sample intents are supplied data. No hidden competition tests were available.
 

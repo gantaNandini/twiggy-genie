@@ -1,42 +1,50 @@
-# \## 24 December 2026 — V8 Deployment Preparation
+## 24 December 2026 — V8 Deployment Preparation
 
-# 
+- Prepared Vercel deployment configuration.
 
-# \- Prepared Vercel deployment configuration.
+- Added PostgreSQL support for persistent storage.
 
-# \- Added PostgreSQL support for persistent storage.
+- Improved cart conflict explanations.
 
-# \- Improved cart conflict explanations.
+- Ran local automated tests on Windows.
 
-# \- Ran local automated tests on Windows.
+- 121 tests passed.
 
-# \- 121 tests passed.
+- 30/30 combined guardrail checks passed.
 
-# \- 30/30 combined guardrail checks passed.
+- 35/40 sample intents succeeded.
 
-# \- 35/40 sample intents succeeded.
+- Five impossible requests were safely refused.
 
-# \- Five impossible requests were safely refused.
+- Zero constraint violations observed.
 
-# \- Zero constraint violations observed.
+AI assistance:
 
-# 
+Used ChatGPT/Codex to assist with implementation,
 
-# AI assistance:
+deployment configuration, debugging and test design.
 
-# Used ChatGPT/Codex to assist with implementation,
+Pending verification:
 
-# deployment configuration, debugging and test design.
+- Neon database connection.
 
-# 
+- Public Vercel deployment.
 
-# Pending verification:
+- Hosted MCP and Groq verification.
 
-# \- Neon database connection.
+- Production persistence testing.
 
-# \- Public Vercel deployment.
+## 24 December 2026: live checks and two fixes
 
-# \- Hosted MCP and Groq verification.
+Checked on https://twiggy-genie-liard.vercel.app (commit 99ff909), with help from Claude:
+- /ready reported v8, PostgreSQL storage and a configured Groq key.
+- Signup, onboarding, search, one Groq request, a simulated order, cancellation and reload worked.
+- Signed-out cart, history and /mcp requests returned 401.
 
-# \- Production persistence testing.
+Problems found:
+- "paneer and a dessert" wrongly said no dessert was available.
+- A "spicy" filter carried into a later dessert search.
 
+Fixed with AI assistance (Claude): multi.py, meal.py, genie.py, tests/test_multi.py.
+Local Linux run after the fix: 129 tests passed, 35/40 sample intents, 0 violations,
+30/30 guardrail checks, MCP smoke test passed. These fixes still need a live check after deployment.

@@ -73,8 +73,10 @@ def merge(plan, prior, text, snack, adjust):
         r"\b(spicy|hot|teekha|teekhi|tikha|masaledar|mild|milder|medium|light|low spice|no spice|any spice)\b",
         text,
     ):
-        for name in ("min_spice", "max_spice"):
-            plan[name] = before[name]
+        # An earlier "spicy" or "mild" does not describe a dessert.
+        if plan["cuisine"] != "desserts" or before["cuisine"] == "desserts":
+            for name in ("min_spice", "max_spice"):
+                plan[name] = before[name]
     if plan["max_total"] is None:
         plan["max_total"] = before.get("max_total")
     if plan["max_eta"] is None:
