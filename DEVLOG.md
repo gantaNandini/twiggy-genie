@@ -48,3 +48,8 @@ Problems found:
 Fixed with AI assistance (Claude): multi.py, meal.py, genie.py, tests/test_multi.py.
 Local Linux run after the fix: 129 tests passed, 35/40 sample intents, 0 violations,
 30/30 guardrail checks, MCP smoke test passed. These fixes still need a live check after deployment.
+
+## 24 Dec: live checks on v8.1
+
+- MCP Inspector 1.0.0 (command-line mode) against the live /mcp: 11 tools listed; search, add, view, preview, place (TG-EBC3766002), track and cancel passed.
+- Manual check: profile, an earlier cancelled order and chat history were still present after redeployment.
