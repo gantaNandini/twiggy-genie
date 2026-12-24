@@ -291,14 +291,6 @@ For V7.2, use a disposable local database. Run `python tests/access_browser.py h
 
 For the V6 checks, install Playwright separately with `python -m pip install playwright` and `python -m playwright install chromium`. With the local server running, use `python tests/meal_browser.py http://127.0.0.1:3000` for the meal editor, language selector, consent, memory and reload tests. Replace the port with the one from the launcher if needed. Also run `python tests/customer_browser.py http://127.0.0.1:3000`. It checks the long mixed-preference request, desktop and mobile selection, keyboard focus, an expandable activity trace, the order tracker and the snack follow-up. The test waits for actual simulation events. The sample evaluator also verifies the catalogue price, city, allergen labels and diet of structured alternatives when available.
 
-## AI usage log
 
-**OpenAI Codex** generated the initial service, MCP tools, web interface, tests, evaluation code and documentation from the supplied brief and dataset. Later versions used it for Groq integration, multilingual phrases, hands-free voice, history and food memory, security checks, onboarding, Vercel/PostgreSQL setup and dish discovery.
-
-**Claude** helped on 24 December 2026 with live deployment checks, fixes for two-item requests and carried-over spice filters, and MCP Inspector testing.
-
-**My part:** I described the desired behaviour, chose free hosting on Vercel, set up the deployment and secrets, ran the Windows and live checks, and managed the repository.
-
-**Not yet verified:** physical microphone recognition and speaker output.
 
 Development history: [DEVLOG.md](DEVLOG.md). Food photo [credits](static/food/CREDITS.txt); fonts and licences are in [static/fonts](static/fonts).
