@@ -123,23 +123,6 @@ def capture(state, plan, snack, text, adjust, prior):
         state["exclusive"] = False
 
 
-def conflicts(plan, cart):
-    return bool(
-        cart["items"]
-        and (
-            (plan["max_total"] is not None and cart["total"] > plan["max_total"])
-            or (plan["max_eta"] is not None and cart["eta_minutes"] > plan["max_eta"])
-            or any(
-                not c.diet_ok(dish_index[x["id"]], plan["diet"])
-                or set(plan["exclude_allergens"]).intersection(
-                    dish_index[x["id"]]["allergens"]
-                )
-                for x in cart["items"]
-            )
-        )
-    )
-
-
 def effective(state, p, cart):
     x = state["plan"].copy()
     x["diet"] = max([p.diet, x["diet"], cart["requested_diet"]], key=RANK.index)

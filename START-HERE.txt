@@ -1,14 +1,22 @@
-TWIGGY GENIE V7.2  /  WINDOWS QUICK START
+TWIGGY GENIE V8  /  WINDOWS QUICK START
 
-1. Stop the old server with Ctrl+C. Right-click the V7.2 ZIP and choose
-   Extract All. Use a fresh folder. Open Twiggy-v7.2, which contains app.py.
+For Vercel Hobby + Neon Free, open DEPLOY-VERCEL.md.
+A fresh Windows copy uses local SQLite. A Vercel deployment requires
+an external Neon database. It will not copy your Windows accounts.
+Keep your personal .env file private. Add the two credentials only in
+Vercel's Production environment settings. No charges are authorized.
+For manual upgrades keep your .git, DEVLOG.md, .env and database.
+Remove the old render.yaml from the project after making a backup.
+
+1. Stop the old server with Ctrl+C. Right-click the V8 ZIP and choose
+   Extract All. Use a fresh folder. Open Twiggy-v8, which contains app.py.
    Python 3.10.11 works. The first setup needs internet.
-   Keep your previous folder and repository while testing V7.2.
+   Keep your previous folder and repository while testing V8.
    For a registered account, read the database copy instructions below
    BEFORE starting the app. A clean install has no previous history.
 2. Double-click CHECK-WINDOWS.cmd. It installs packages and tests with a
    temporary database and no model calls. Allow several minutes on first use.
-   The reference run passed 110 tests, 30 guardrails and 35 of 40 sample tasks
+   The reference run passed 121 tests, 30 guardrails and 35 of 40 sample tasks
    with zero detected violations. Read any failures. The five known misses
    are 5, 15, 20, 29 and 34. Two dependency warnings are expected.
 3. Optional Groq setup. If you already saved a Windows key you can skip this.
@@ -54,7 +62,7 @@ GROQ KEY OPTIONS
 GROQ AI SETUP AND CHAT
 
 1. Stop the previous version with Ctrl+C. Right-click the new ZIP and choose Extract All.
-   Use a new folder. Open Twiggy-v7.2, the folder containing app.py.
+   Use a new folder. Open Twiggy-v8, the folder containing app.py.
    First run needs internet and Python 3.10 to 3.12. 3.10.11 is fine.
    This starts a new demo database. See the upgrade notes below before
    launching if you need to migrate a previously registered account.
@@ -101,7 +109,7 @@ Only this Windows account can use its local saved key via the launcher.
 For a deployment put GROQ_API_KEY in the host's private environment settings.
 The API free plan has limits. Web hosting and storage are separate.
 
-HANDS-FREE TALK IN V7.2
+HANDS-FREE TALK IN V8
 
 1. Use Chrome. Set your city, diet and allergies before starting.
 2. Click Talk once and allow the microphone. Say "Suggest biryani under 300".

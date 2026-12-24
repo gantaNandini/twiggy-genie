@@ -29,8 +29,9 @@ def open_invite():
         if not cart.items:
             raise Rule("Start a cart first.")
         code = secrets.token_urlsafe(32)
+        c.execute("DELETE FROM invites WHERE owner=?", (uid.get(),))
         c.execute(
-            "INSERT OR REPLACE INTO invites VALUES(?,?,?,?)",
+            "INSERT INTO invites VALUES(?,?,?,?)",
             (uid.get(), digest(code), cart.items[0].restaurant_id, time.time() + 900),
         )
     return {"code": code}

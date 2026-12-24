@@ -5,7 +5,7 @@ import secrets
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from store import ROOT, authenticate, db, digest
+from store import HOSTED, ROOT, authenticate, db, digest
 
 COOKIE = "twiggy_session"
 HEADER = "x-twiggy-web"
@@ -55,7 +55,7 @@ def signed_in(request, issued):
         COOKIE,
         issued["token"],
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=HOSTED or request.url.scheme == "https",
         samesite="lax",
         max_age=86400,
         path="/",

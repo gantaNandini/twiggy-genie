@@ -8,6 +8,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 
 import ai_menu
 import alternatives
+import cart_feedback
 import delivery
 import meal
 import multilingual
@@ -287,11 +288,10 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         # latest meal limits before issuing a new checkout credential.
         if state.get("plan"):
             actual = await call("view_cart")
-            if meal.conflicts(state["plan"], actual):
-                return reply(
-                    "refused",
-                    "Your current cart conflicts with this meal’s limits. Clear the cart or edit the meal before checkout.",
-                    suggestions=["Clear cart"],
+            issues = cart_feedback.reasons(state["plan"], actual)
+            if issues:
+                return await cart_feedback.blocked(
+                    call, meal.effective(state, p, actual), actual, issues
                 )
         data = await call("preview_order")
         cart = data["cart"]

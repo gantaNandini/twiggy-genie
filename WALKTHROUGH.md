@@ -80,3 +80,21 @@ Run CHECK-AI.cmd privately before a demo. Keep the key off screen. Turn Groq AI 
 - How does a new account differ from a returning one? Explain the missing account_setup row, the four steps and the single transaction. Show sign-out and login again.
 - Why can a judge call /mcp immediately? Explain the separate test token route, owner isolation and the difference between web cookies and MCP bearer credentials.
 - Which checks did you personally run? Record actual results and any failures. Distinguish the generated changes from your own review and tests.
+
+## V8 rehearsal insert
+
+Use this in the 15–18 minute segment, replacing the group demo if time is short.
+
+- **Show a real conflict.** In a fresh Bengaluru vegetarian account with ₹500, type “dosa”. Edit the meal budget to ₹200, then review the current cart. If the cart contains the ₹343 combo, explain the ₹143 gap. Show Compare alternatives and Keep cart. Explain why a previous approval can no longer authorize checkout.
+- **Trace one request.** Follow app.py → security.py and Access → genie.py → commerce.py → store.py → pg_store.py. Show the SQL where an order is inserted and the cart is cleared in one transaction. Explain why the hosted app refuses to start without its database.
+- **Explain scale.** Neon keeps the data when a Vercel instance disappears. The small per-instance pool limits connections. The write lock simplifies correctness but serializes unrelated checkouts. For higher load, lock affected rows in a consistent order and retain replay tests.
+- **Discuss real evidence.** Show the private terminal summary from VERIFY-LIVE and VERIFY-PERSISTENCE without sharing credentials. A green /ready reports a database connection. Only an actual hosted model call verifies Groq. A local model fallback never counts as a hosted pass.
+- **Review AI use honestly.** State which implementation and test suggestions came from Codex, which choices you made, what you reproduced and what is still unknown. Example from the earlier run: a comparison returned HTTP 400. The exact provider reason was unavailable. The patch clarified tool fields and the next Windows model run passed 5/5. Do not claim a proven cause.
+
+### Three-line submission draft
+
+Use only after confirming every statement on the live URL. Adapt it in your own words.
+
+Twiggy Genie lets customers find food, manage a cart and confirm simulated deliveries by chat, voice or an MCP client.  
+FastAPI and PostgreSQL enforce diet, allergy, budget and confirmation rules. Groq interprets requests and a local planner handles outages.  
+Next I’d add verified accounts, broader multilingual evaluation and more granular locking for simultaneous checkouts.

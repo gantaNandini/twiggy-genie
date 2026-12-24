@@ -13,7 +13,7 @@ import httpx
 from pydantic import Field
 
 from commerce import cap
-from store import Diet, Schema, dishes, normalize, restaurant_index, uid
+from store import HOSTED, Diet, Schema, dishes, normalize, restaurant_index, uid
 
 BASE = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
@@ -240,6 +240,17 @@ async def propose(text, summary=None, *, credentials=None):
         or sum(now - t < 60 for t, _ in _recent) >= 8
     ):
         return Decision(None, "AI limit reached. Try again later")
+    if HOSTED and credentials is None:
+        if not owner:
+            return Decision(None, "Sign in first")
+        from pg_store import reserve_model_call
+
+        try:
+            limit = await asyncio.to_thread(reserve_model_call, owner)
+        except Exception:
+            return Decision(None, "AI quota check unavailable")
+        if limit:
+            return Decision(None, limit)
     _recent.append((now, owner))
     request = json.dumps(
         {"request": text, "context": summary or {}}, ensure_ascii=False

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -22,8 +23,9 @@ import planner
 import reporting
 import taste
 import web_session as web
-from security import Boundary
+from security import Boundary, RateWindow
 from store import (
+    HOSTED,
     ROOT,
     Diet,
     Profile,
@@ -45,12 +47,21 @@ remote = commerce.mcp.streamable_http_app()
 
 @asynccontextmanager
 async def lifespan(api):
-    init()
-    async with commerce.mcp.session_manager.run():
-        yield
+    try:
+        init()
+        api.state.boot = secrets.token_hex(8)
+        async with commerce.mcp.session_manager.run():
+            yield
+    finally:
+        if HOSTED:
+            from pg_store import close
+
+            close()
 
 
-api = FastAPI(title="Twiggy Commerce", lifespan=lifespan)
+app = FastAPI(title="Twiggy Commerce", lifespan=lifespan)
+api = app
+app.window = RateWindow()
 api.include_router(reporting.router)
 api.include_router(group.router)
 api.include_router(history.router)
@@ -65,9 +76,27 @@ def index(request: Request):
 
 @api.get("/health")
 def health():
-    with db() as c:
-        c.execute("SELECT id FROM users LIMIT 1")
+    # This is a liveness check. Do not keep Neon's compute awake for probes.
     return {"ok": True}
+
+
+@api.get("/ready")
+def ready():
+    try:
+        with db() as c:
+            c.execute("SELECT id FROM users LIMIT 1").fetchone()
+    except Exception:
+        return JSONResponse({"ok": False}, 503, headers={"Cache-Control": "no-store"})
+    return JSONResponse(
+        {
+            "ok": True,
+            "release": "v8",
+            "boot": getattr(api.state, "boot", None),
+            "storage": "postgresql" if HOSTED else "sqlite",
+            "groq_configured": planner.enabled() and planner.provider() == "Groq",
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @api.exception_handler(Rule)
@@ -342,7 +371,7 @@ async def follow(order_id: str):
 PUBLIC = {"/api/eval/token", "/api/signup", "/api/login"}
 
 
-async def dispatch(scope, receive, send):
+async def dispatch(scope, receive, send, downstream):
     path = scope.get("path", "")
     is_mcp = path.rstrip("/") == "/mcp"
     if (
@@ -350,7 +379,7 @@ async def dispatch(scope, receive, send):
         or not is_mcp
         and (not path.startswith("/api") or path in PUBLIC)
     ):
-        return await api(scope, receive, send)
+        return await downstream(scope, receive, send)
     headers = Headers(scope=scope)
     browser = not is_mcp and "authorization" not in headers
     if browser:
@@ -383,7 +412,7 @@ async def dispatch(scope, receive, send):
         if is_mcp:
             await remote({**scope, "path": "/mcp"}, receive, send)
         else:
-            await api(scope, receive, send)
+            await downstream(scope, receive, send)
     finally:
         uid.reset(token)
 
@@ -396,4 +425,14 @@ async def invalid_input(request, exc):
     )
 
 
-app = Boundary(dispatch)
+class Access:
+    def __init__(self, downstream):
+        self.downstream = downstream
+
+    async def __call__(self, scope, receive, send):
+        await dispatch(scope, receive, send, self.downstream)
+
+
+# Security headers and limits wrap both the API and the MCP transport.
+app.add_middleware(Access)
+app.add_middleware(Boundary)

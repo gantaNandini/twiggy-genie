@@ -35,6 +35,19 @@ async def smoke(base):
             async with ClientSession(reader, writer) as client:
                 await client.initialize()
                 tools = (await client.list_tools()).tools
+                required = {
+                    "search_restaurants",
+                    "get_menu",
+                    "add_to_cart",
+                    "view_cart",
+                    "preview_order",
+                    "place_order",
+                    "track_order",
+                    "cancel_order",
+                }
+                assert required.issubset({x.name for x in tools}), (
+                    "Missing required tools"
+                )
                 assert all(x.inputSchema and x.outputSchema for x in tools)
                 print("Typed tools:", ", ".join(x.name for x in tools))
 

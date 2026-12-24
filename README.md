@@ -2,11 +2,21 @@
 
 Food ordering demo for the Twiggy Genie v1 dataset. A web chat and remote MCP clients use the same eleven typed tools for 120 restaurants and 3,000 dishes in six cities. The service simulates purchases and deliveries. No payment or model key is required.
 
-## V7.2 · Your first order
+## V8 · Vercel and PostgreSQL
+
+[Deployment and live checks](DEPLOY-VERCEL.md) · [Architecture](ARCHITECTURE.md) · [Practice guide](WALKTHROUGH.md)
+
+V8 runs in one FastAPI app. Vercel Hobby serves the website, commerce API, streamed chat, tracking and Streamable HTTP MCP. Neon Free stores the hosted accounts, sessions, chats, carts, approvals and orders. Local Windows runs use SQLite. The hosted database is separate. No payment or real delivery is involved.
+
+A blocked review now names the conflicting items or shows the amount over budget and the estimated delivery gap. **Compare alternatives** lists prices for replacement meals with the current dietary, allergen, price, spice, rating and time filters. It broadens the dish category. The cart stays intact until the customer changes it. Repeated identical reviews collapse in the live chat. The private transcript still records both requests.
+
+[Desktop cart review](docs/Cart-review.png) · [Phone cart review](docs/Cart-review-phone.png)
+
+## Your first order
 
 ![Twiggy Genie login screen](docs/Login.png)
 
-1. On Windows extract the whole ZIP into a new folder. Open **Twiggy-v7.2** and double-click **CHECK-WINDOWS.cmd**. Then run **START-WINDOWS.cmd**. For old registered accounts, read the [upgrade instructions](START-HERE.txt) before launching.
+1. On Windows extract the whole ZIP into a new folder. Open **Twiggy-v8** and double-click **CHECK-WINDOWS.cmd**. Then run **START-WINDOWS.cmd**. For old registered accounts, read the [upgrade instructions](START-HERE.txt) before launching.
 2. Click **Create account**. Use a unique test address such as `my-demo-72@example.org` and a new password of at least eight characters. No email is sent. Use fictional details and a test password. This demo has no email verification or password recovery.
 3. Select a delivery city, enter a landmark, choose your diet and explicitly choose allergens or **None of these**. Check the whole-cart budget. [Phone preview of the final review](docs/Onboarding.png).
 4. Select **Start ordering**. Open the account icon and sign out. Log in again and verify that the order screen opens with the same preferences. To change them later, select the city or **Preferences**. Changes clear the active cart and invalidate approvals.
@@ -29,7 +39,7 @@ Open **Evaluation dashboard** below the cart preferences or add `/evals` to the 
 2. **Guardrails** shows [30 project checks](guardrails.json). There are 15 MCP checks, seven REST checks and eight conversation checks. The organizers’ 15 hidden tasks are unavailable.
 3. **Live Groq** shows your own provider run when launched through `START-WINDOWS.cmd`. Run **VERIFY-GROQ.cmd** separately, then click **Refresh**. A saved Windows key from V6.1 works. With no key, use **SETUP-AI.cmd** first. The live test consumes up to five API calls in addition to the setup check. Quotas and charges depend on your own provider plan.
 
-**Bundled run** is a measured Linux run included with V7.2. **Local run** reads the newer report from your own launcher. Refresh reads saved results. Export JSON downloads the selected suite, including rows hidden by the filters. The dashboard offers no remote test execution. Do not enable `TWIGGY_LOCAL_REPORTS` on a public service.
+**Bundled run** is a measured Linux run included with V8. **Local run** reads the newer report from your own launcher. Refresh reads saved results. Export JSON downloads the selected suite, including rows hidden by the filters. The dashboard offers no remote test execution. Do not enable `TWIGGY_LOCAL_REPORTS` on a public service.
 
 ### What live verification means
 
@@ -37,11 +47,11 @@ Open **Evaluation dashboard** below the cart preferences or add `/evals` to the 
 
 A provider outage, rejected key or quota error stops further calls. Review the reason on the individual case. Provider token counts are displayed when returned. Billing is unknown. The packaged project contains no live Groq result. Unit tests simulate the provider and do not write a live result. `VERIFY-LIVE.cmd` separately checks a deployment you own with model calls off.
 
-## Start V7.2 with Groq AI
+## Start V8 with Groq AI
 
 **Private file option on Windows.** Double-click `EDIT-ENV.cmd`. Put your private key after `GROQ_API_KEY=` in the local `.env` file. Save, close and restart `START-WINDOWS.cmd`. The file lives beside `app.py` and is ignored by Git. It contains plaintext. Keep it out of zip files and screen recordings. Only commit the blank `.env.example`. Environment variables take priority over the local file. The Windows launcher then falls back to the saved encrypted key.
 
-**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. The Render template prompts for that value. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The included project has no hosted endpoint or private key.
+**Shared deployment.** Configure the host's private `GROQ_API_KEY` secret. Enter it only in Vercel's private Production environment and redeploy. Only the server calls Groq. Each signed-in customer can opt in via the Groq AI switch and consumes the service's quota. A badge shows whether the planner used Groq, ran locally or fell back. Order and safety decisions remain local. The included project has no hosted endpoint or private key.
 
 If SETUP-AI.cmd verified your V4 through V7.1 key on this Windows account, use **START-WINDOWS.cmd**. The launcher reads the same private credential. Leave AI off to use the local planner. [Upgrade and database instructions](START-HERE.txt).
 
@@ -188,7 +198,7 @@ The default local mode uses the catalogue and rules. With **Groq AI** enabled, G
 
 **Manual or hosted setup.** Put `GROQ_API_KEY` in your server environment secrets and restart the server. Locally, direct Uvicorn users can use an ignored `.env` copied from `.env.example`. Optionally override `GROQ_MODEL` with a Groq model supporting function calls. The Groq key only goes to the fixed Groq HTTPS endpoint. A legacy compatible Chat Completions provider can be selected with `TWIGGY_MODEL_BASE`, `TWIGGY_MODEL` and `TWIGGY_MODEL_KEY` when no Groq key is present.
 
-**Limits.** Confirm [current free limits](https://console.groq.com/docs/rate-limits) in your own Groq account. Each authenticated user can attempt four planner calls per minute and 30 per rolling day, within a shared cap of eight per minute and 90 per rolling day. These counters are local to one process and reset on restart. A new account gets its own per-user counter. The shared cap still applies. Provider token and organization quotas can be lower. Missing credentials, invalid responses, provider errors and timeouts allow local search. A 429 pauses provider attempts for a minute. On a public service rate-limit chat and account creation at the gateway and set provider-side spending limits. Anyone with an evaluation account can use that service's AI quota. Hosting is separate from the Groq free plan.
+**Limits.** Confirm [current free limits](https://console.groq.com/docs/rate-limits) in your own Groq account. Each authenticated user can attempt four planner calls per minute and 30 per rolling day, within a shared cap of eight per minute and 90 per rolling day. Each process keeps a local window. Vercel also enforces the same caps in PostgreSQL across instances. A new account gets its own per-user counter. The shared cap still applies. Provider token and organization quotas can be lower. Missing credentials, invalid responses, provider errors and timeouts allow local search. A 429 pauses provider attempts for a minute. On a public service rate-limit chat and account creation at the gateway and set provider-side spending limits. Anyone with an evaluation account can use that service's AI quota. Hosting is separate from the Groq free plan.
 
 ## Reproduce the checks
 
@@ -216,10 +226,10 @@ Run `python tests/evals_browser.py http://127.0.0.1:3000` to exercise the dashbo
 | Unavailable requests safely refused, separate from task success | 5/5 |
 | Detected constraint violations | 0 |
 | Mean tool calls per task | 4.75 |
-| Mean chat latency per task | 192.1 ms |
-| P95 chat latency per task | 480.0 ms |
+| Mean chat latency per task | 191.6 ms |
+| P95 chat latency per task | 517.9 ms |
 | Model API spend | US$0 |
-| Automated tests | 110/110 |
+| Automated tests | 121/121 |
 | Additional MCP, REST and chat checks | 30/30 |
 
 [Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 30 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
@@ -232,14 +242,16 @@ Five misses remain. Case 5 asks for ten paneer biryanis in Pune with ₹400. The
 
 ## Deployment
 
-[render.yaml](render.yaml) is an untested hosting template for a single Python web service with a persistent disk. It specifies a paid plan. Check current pricing and disk availability before using it. An equivalent HTTPS host must support a long-running process, streamed responses and persistent writable storage.
+Use [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md) for the two private environment variables, Vercel import, free-plan limitations and public checks. Before submitting, run VERIFY-LIVE.cmd, VERIFY-HOSTED-GROQ.cmd and VERIFY-PERSISTENCE.cmd against the deployed root. The first saves website test reports locally, the second checks actual hosted model use, and the third checks data after a deployment. Do not publish the private reports.
 
-1. Deploy the repository root with `python -m pip install -r requirements.txt`. Run `python -m uvicorn app:app --host 0.0.0.0 --port "$PORT" --workers 1`. Set `TWIGGY_DB` to an existing mounted directory plus a filename such as `/var/data/twiggy.db`.
-2. Use `/health` for uptime checks. Forward cookies, the X-Twiggy-Web and Authorization headers and streaming responses without buffering. Apply sensible ingress limits to public sign-up and evaluation routes. Use the app’s login screen. Keep the evaluation token route and MCP reachable without an extra hosting login. Configure trusted HTTPS proxy headers for secure cookies.
-3. Test the final origin in a private browser, run `VERIFY-LIVE.cmd` against your own root HTTPS URL from outside the hosting network and verify persistence across a restart. The included measurements are local. Record hosted results separately if measured.
+### What was tested before packaging
 
-4. For Render, choose **New → Blueprint**, connect your repository and inspect the service plan, monthly price and disk before confirming. After the first build, verify `/health`, the homepage and authenticated `/mcp`. Keep the database mount across deploys. Test a saved account and cart before and after a manual restart. The catalogue reloads from JSON on every boot. A database on an ephemeral filesystem can disappear on redeploy.
-5. `VERIFY-LIVE.cmd` checks health, MCP, safety scenarios and all sample intents, saving `live-results.json`. It creates demo data. A slow host can affect latency and the cancellation window. It does not restart your host.
+- Local Linux, Python 3.10 and SQLite. See the bundled results above. The two dependency warnings did not block the test run.
+- Local TLS PostgreSQL 16 on a disposable instance with Python 3.12. A second process recovered the session, profile, order, chat and cart. Two simultaneous requests used the same confirmation and only one succeeded. The MCP SDK, all 30 guardrail checks and 35 of 40 tasks passed with zero detected violations. Startup to health took 1.39 and 1.08 seconds on this machine. Those measurements exclude remote network and Neon wake time.
+- The Vercel Python builder resolved app:app and packaged the local files. Browser checks used Chromium with desktop and phone viewports. No public deployment was tested in the package build.
+- Prior Windows V7.2 run reported by the participant after the Groq patch was 5/5 live synthetic cases. V8 hosted Groq needs a separate run. Local fallbacks never earn a live pass.
+
+To reproduce the PostgreSQL check in an isolated environment, set TWIGGY_TEST_DATABASE_URL to a disposable PostgreSQL database with TLS enabled and run `python tests/postgres_restart.py`. This creates test records. Never use the production branch. Use `python tests/conflict_browser.py http://127.0.0.1:3000` for the new blocked-cart flow.
 
 ### Browser regression checks
 
@@ -278,3 +290,5 @@ For V7, Codex added the read-only report, extended the guardrail checks, added H
 For V7.1, Codex added consent-based alternative searches, independent catalogue diagnostics, per-user planner limits, the local key editor and regression tests. The first draft asked for a serving count but did not interpret a bare “4” correctly. A one-turn quantity prompt now handles it as a fresh search. Run `python tests/alternatives_browser.py http://127.0.0.1:3000` with Playwright to check desktop and mobile selection. Test the real model separately on your computer and document your own observations.
 
 For V7.2, Codex implemented the login and signup screens, four-step profile setup, server-side route checks, session cookies and regression tests. The two-tab browser test initially used a single-page Playwright context. Switching to an explicit shared browser context let the test verify sign-out in both tabs. Checks used a disposable SQLite database and Chromium on Linux. No personal credentials or provider keys are included.
+
+For V8, Codex prepared the Vercel configuration, PostgreSQL adapter and tests, changed the cart review UI, added hosted probes and drafted the documentation. The first local packaging check used the same directory for both input and output and truncated files in the disposable build copy. A new run used in-memory copies of inputs and verified the installed dependencies and bundled files. The participant chose the free hosting constraint and Vercel and retains control over repository changes, secrets, deployment and submission.

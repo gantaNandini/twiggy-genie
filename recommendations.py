@@ -35,8 +35,9 @@ def base_name(d):
 def save_offer(owner_revision, payload):
     key = secrets.token_urlsafe(24)
     with db(True) as conn:
+        conn.execute("DELETE FROM offers WHERE owner=?", (uid.get(),))
         conn.execute(
-            "INSERT OR REPLACE INTO offers VALUES(?,?,?,?,?)",
+            "INSERT INTO offers VALUES(?,?,?,?,?)",
             (key, uid.get(), owner_revision, json.dumps(payload), time.time() + 300),
         )
     return key

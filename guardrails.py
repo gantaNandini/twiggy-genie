@@ -173,7 +173,7 @@ API = {
 }
 
 
-def run(base):
+def run(base, report="local-guardrails.json"):
     if not __debug__:
         sys.exit("Use normal Python without -O.")
     rows = []
@@ -311,11 +311,11 @@ def run(base):
             ok = False
             observed = "Check interrupted (" + type(exc).__name__ + ")."
         record(group, title, expect, ok, observed, tools)
-    save("local-guardrails.json", rows)
+    save(report, rows)
     count = sum(x["passed"] for x in rows)
     print(f"{count}/{len(rows)} guardrail checks passed")
     if count != len(rows):
-        sys.exit("Review local-guardrails.json.")
+        sys.exit(f"Review {report}.")
 
 
 if __name__ == "__main__":

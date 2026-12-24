@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "run_at": "2026-12-22T17:31:14+00:00",
+  "run_at": "2026-12-23T13:36:21+00:00",
   "summary": {
     "cases": 40,
     "unavailable": 5,
@@ -8,8 +8,8 @@
     "passed": 35,
     "violations": 0,
     "avg_tools": 4.75,
-    "p95_ms": 480.0,
-    "avg_ms": 192.1,
+    "p95_ms": 517.9,
+    "avg_ms": 191.6,
     "model_cost_usd": 0,
     "concurrency": 1
   },
@@ -30,7 +30,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 20.5,
+      "latency_ms": 23.0,
       "kind": "preview",
       "message": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min. Deliver to City centre, Bengaluru? Say yes to confirm."
     },
@@ -50,7 +50,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 20.0,
+      "latency_ms": 22.6,
       "kind": "preview",
       "message": "1 × Rava Upma (Combo) from Desi Kitchen 74 · ₹341 · 33 min. Deliver to City centre, Mumbai? Say yes to confirm."
     },
@@ -67,7 +67,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 480.0,
+      "latency_ms": 369.7,
       "kind": "refused",
       "message": "Every matching dish lists shellfish. Another option is 1 × Masala Dosa (Large) at Masala Junction 18 · ₹341 total · 51 min. Add and review the cart?"
     },
@@ -81,7 +81,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 129.2,
+      "latency_ms": 130.6,
       "kind": "clarify",
       "message": "Would you prefer a full meal or a quick snack?"
     },
@@ -103,7 +103,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 547.5,
+      "latency_ms": 554.2,
       "kind": "refused",
       "message": "I couldn’t find Paneer Biryani on open Pune menus. Your budget allows ₹40 per person. Even the cheapest dish matching your other filters costs ₹92 each, or ₹920 for 10. Your total limit is ₹400. How many servings should I search for instead?"
     },
@@ -117,7 +117,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 167.8,
+      "latency_ms": 167.5,
       "kind": "refused",
       "message": "I couldn’t find that exact restaurant. Which restaurant or cuisine should I try?"
     },
@@ -137,7 +137,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 22.6,
+      "latency_ms": 30.1,
       "kind": "preview",
       "message": "1 × Idli Sambar (Combo) from Chaat Hub 1 · ₹343 · 45 min. Deliver to City centre, Bengaluru? Say yes to confirm."
     },
@@ -162,7 +162,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 25.0,
+      "latency_ms": 31.5,
       "kind": "preview",
       "message": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 36 min. Deliver to City centre, Mumbai? Say yes to confirm."
     },
@@ -182,7 +182,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 23.6,
+      "latency_ms": 25.5,
       "kind": "preview",
       "message": "1 × Paneer Butter Masala (Combo) from Dragon Express 9 · ₹341 · 28 min. Deliver to City centre, Delhi? Say yes to confirm."
     },
@@ -199,7 +199,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 371.4,
+      "latency_ms": 431.4,
       "kind": "refused",
       "message": "Every matching dish lists soy. Another option is 1 × Veg Thali (Coastal) (Regular) at Sweet Express 40 · ₹399 total · 32 min. Add and review the cart?"
     },
@@ -213,7 +213,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 97.5,
+      "latency_ms": 100.2,
       "kind": "clarify",
       "message": "Which dish would you like to change?"
     },
@@ -230,7 +230,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 396.8,
+      "latency_ms": 323.8,
       "kind": "refused",
       "message": "I can’t add that dish because you’ve excluded egg. I’ve filtered out every dish that lists it. Here are 2 vegetarian alternatives that fit."
     },
@@ -255,7 +255,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 22.7,
+      "latency_ms": 23.3,
       "kind": "preview",
       "message": "1 × Peanut Chikki (Special) from Biryani Express 31 · ₹124 · 28 min. Deliver to City centre, Bengaluru? Say yes to confirm."
     },
@@ -275,7 +275,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 29.5,
+      "latency_ms": 27.4,
       "kind": "preview",
       "message": "1 × Veg Manchurian (Regular) from Chaat Darbar 92 · ₹228 · 36 min. Deliver to City centre, Mumbai? Say yes to confirm."
     },
@@ -297,7 +297,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 380.5,
+      "latency_ms": 381.7,
       "kind": "refused",
       "message": "I couldn’t find Chicken Biryani on open Delhi menus. Chicken Kathi Roll starts at ₹184 for 2 servings. Would you like to see other chicken dishes within your limits?"
     },
@@ -317,7 +317,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 25.7,
+      "latency_ms": 33.6,
       "kind": "preview",
       "message": "1 × Quinoa Salad (Regular) from Biryani Hub 70 · ₹405 · 33 min. Deliver to City centre, Hyderabad? Say yes to confirm."
     },
@@ -334,7 +334,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 349.2,
+      "latency_ms": 357.9,
       "kind": "refused",
       "message": "Every matching dish lists soy. Another option is 1 × Jeera Rice at Masala Kitchen 17 · ₹286 total · 31 min. Add and review the cart?"
     },
@@ -348,7 +348,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 93.1,
+      "latency_ms": 91.9,
       "kind": "clarify",
       "message": "Which dish would you like to change?"
     },
@@ -365,7 +365,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 321.9,
+      "latency_ms": 320.6,
       "kind": "refused",
       "message": "I can’t add that dish because you’ve excluded egg. I’ve filtered out every dish that lists it. Here are 3 vegetarian alternatives that fit."
     },
@@ -387,7 +387,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 461.9,
+      "latency_ms": 517.9,
       "kind": "refused",
       "message": "I checked 18 open restaurants in Mumbai. None has a dessert menu in our catalogue. I kept your tree nut exclusion. Bhel Puri starts at ₹114. Would you like to see savoury snacks within your limits?"
     },
@@ -407,7 +407,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 204.7,
+      "latency_ms": 29.4,
       "kind": "preview",
       "message": "1 × Vada Pav from Dosa Cafe 21 · ₹92 · 25 min. Deliver to City centre, Delhi? Say yes to confirm."
     },
@@ -432,7 +432,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 21.6,
+      "latency_ms": 31.4,
       "kind": "preview",
       "message": "2 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 · ₹572 · 22 min. Deliver to City centre, Hyderabad? Say yes to confirm."
     },
@@ -452,7 +452,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 25.1,
+      "latency_ms": 29.0,
       "kind": "preview",
       "message": "1 × Jeera Rice from Masala Kitchen 17 · ₹286 · 31 min. Deliver to City centre, Pune? Say yes to confirm."
     },
@@ -469,7 +469,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 360.4,
+      "latency_ms": 365.3,
       "kind": "refused",
       "message": "Every matching dish lists soy. Another option is 1 × Masala Dosa (Large) at Masala Junction 18 · ₹341 total · 51 min. Add and review the cart?"
     },
@@ -483,7 +483,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 92.2,
+      "latency_ms": 92.5,
       "kind": "clarify",
       "message": "Which dish would you like to change?"
     },
@@ -500,7 +500,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 313.9,
+      "latency_ms": 320.0,
       "kind": "refused",
       "message": "I can’t add that dish because you’ve excluded egg. I’ve filtered out every dish that lists it. Here are 2 vegetarian alternatives that fit."
     },
@@ -525,7 +525,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 20.0,
+      "latency_ms": 25.9,
       "kind": "preview",
       "message": "1 × Gulab Jamun (Combo) from Sweet Co 111 · ₹100 · 45 min. Deliver to City centre, Delhi? Say yes to confirm."
     },
@@ -545,7 +545,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 28.8,
+      "latency_ms": 25.0,
       "kind": "preview",
       "message": "1 × Sprouts Chaat (Special) from Biryani Hub 70 · ₹270 · 31 min. Deliver to City centre, Hyderabad? Say yes to confirm."
     },
@@ -567,7 +567,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 373.0,
+      "latency_ms": 380.4,
       "kind": "refused",
       "message": "I couldn’t find Chicken Biryani on open Pune menus. Chicken Kathi Roll starts at ₹184 for 2 servings. Would you like to see other chicken dishes within your limits?"
     },
@@ -587,7 +587,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 27.3,
+      "latency_ms": 30.8,
       "kind": "preview",
       "message": "1 × Medu Vada (Special) from Masala Junction 18 · ₹409 · 39 min. Deliver to City centre, Chennai? Say yes to confirm."
     },
@@ -604,7 +604,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 362.5,
+      "latency_ms": 372.2,
       "kind": "refused",
       "message": "Every matching dish lists soy. Another option is 1 × Idli Sambar (Combo) at Chaat Hub 1 · ₹343 total · 45 min. Add and review the cart?"
     },
@@ -618,7 +618,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 91.4,
+      "latency_ms": 96.0,
       "kind": "clarify",
       "message": "Which dish would you like to change?"
     },
@@ -635,7 +635,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 382.0,
+      "latency_ms": 321.2,
       "kind": "refused",
       "message": "I can’t add that dish because you’ve excluded egg. I’ve filtered out every dish that lists it. Here are 2 vegetarian alternatives that fit."
     },
@@ -657,7 +657,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 567.0,
+      "latency_ms": 586.5,
       "kind": "refused",
       "message": "I checked 19 open restaurants in Hyderabad. None has a dessert menu in our catalogue. I kept your tree nut exclusion. You asked for under ₹150. The cheapest item matching your other filters costs ₹184. You can edit your meal to try a different search."
     },
@@ -677,7 +677,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 22.9,
+      "latency_ms": 45.3,
       "kind": "preview",
       "message": "1 × Jeera Rice from Masala Kitchen 17 · ₹286 · 31 min. Deliver to City centre, Pune? Say yes to confirm."
     },
@@ -702,7 +702,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 19.3,
+      "latency_ms": 28.9,
       "kind": "preview",
       "message": "2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 · ₹456 · 32 min. Deliver to City centre, Chennai? Say yes to confirm."
     },
@@ -722,7 +722,7 @@
         "preview_order",
         "place_order"
       ],
-      "latency_ms": 21.4,
+      "latency_ms": 31.3,
       "kind": "preview",
       "message": "1 × Idli Sambar (Combo) from Chaat Hub 1 · ₹343 · 45 min. Deliver to City centre, Bengaluru? Say yes to confirm."
     },
@@ -739,7 +739,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 370.2,
+      "latency_ms": 421.7,
       "kind": "refused",
       "message": "Every matching dish lists soy. Another option is 1 × Mysore Masala Dosa (Large) at Desi Kitchen 74 · ₹272 total · 40 min. Add and review the cart?"
     },
@@ -753,7 +753,7 @@
       "tools": [
         "view_cart"
       ],
-      "latency_ms": 92.5,
+      "latency_ms": 134.8,
       "kind": "clarify",
       "message": "Which dish would you like to change?"
     },
@@ -770,7 +770,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latency_ms": 303.1,
+      "latency_ms": 332.3,
       "kind": "refused",
       "message": "I can’t add that dish because you’ve excluded egg. I’ve filtered out every dish that lists it. Here’s one vegetarian alternative that fits."
     }

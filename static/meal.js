@@ -310,3 +310,77 @@ async function memoryDialog() {
     $("formError").textContent = e.message;
   }
 }
+
+function renderConflict(words, box, detail) {
+  words.replaceChildren();
+  const panel = make("section", "", words, "cartBlock");
+  make("strong", "Review paused", panel, "blockTitle");
+  for (const reason of detail.reasons) make("p", reason, panel, "blockReason");
+  const lines = make("div", "", panel, "blockLines");
+  for (const item of detail.items) {
+    const row = make("div", "", lines, "row");
+    make("span", item.quantity + " × " + item.name, row);
+    make("b", "₹" + item.subtotal, row);
+  }
+  const total = make("div", "", lines, "row");
+  make("b", "Cart total", total);
+  make("b", "₹" + detail.total, total);
+  make("small", "Your cart is unchanged. No order has been placed.", panel);
+  if (detail.alternatives.length) {
+    const list = make("details", "", panel, "replacementList");
+    make("summary", "Compare alternatives", list);
+    make(
+      "small",
+      "Different dishes within your limits. Prices are for a replacement meal.",
+      list,
+    );
+    for (const pick of detail.alternatives) {
+      const line = make("div", "", list, "replacement");
+      const row = make("div", "", line, "row");
+      make("strong", pick.quantity + " × " + pick.name, row);
+      make("b", "₹" + pick.total, row);
+      make(
+        "small",
+        pick.restaurant + " · " + pick.rating + " ★ · " + pick.minutes + " min",
+        line,
+      );
+      make(
+        "small",
+        pick.allergens.length
+          ? "Contains " + pick.allergens.map(label).join(", ")
+          : "No listed allergens",
+        line,
+      );
+    }
+    list.ontoggle = () => {
+      if (list.open) list.scrollIntoView({ block: "nearest" });
+    };
+  } else make("small", "No replacement found within these limits.", panel);
+  const actions = make("div", "", box, "suggestions conflictActions");
+  button("Edit meal", actions, editMeal);
+  button("Adjust cart", actions, () => {
+    $("sidebar").classList.add("open");
+    const first = $("lines").querySelector("button");
+    first?.focus();
+  });
+  button("Clear cart", actions, () => {
+    modal("Clear your cart?");
+    const content = $("content");
+    make(
+      "p",
+      "This removes the current items and temporary cart limits. Your saved preferences stay in place.",
+      content,
+    );
+    const row = make("div", "", content, "row");
+    button("Keep cart", row, () => $("modal").close());
+    button(
+      "Yes, clear cart",
+      row,
+      () => {
+        $("modal").close();
+        send("Clear cart");
+      },
+      "primary",
+    );
+  });
+}

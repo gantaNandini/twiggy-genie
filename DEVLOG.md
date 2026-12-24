@@ -1,54 +1,42 @@
-# \## 23 December 2026 – V7.2
+# \## 24 December 2026 — V8 Deployment Preparation
 
 # 
 
-# \### Features
+# \- Prepared Vercel deployment configuration.
 
-# \- Login-first authentication and guided onboarding
+# \- Added PostgreSQL support for persistent storage.
 
-# \- Evaluation dashboard and adversarial safety checks
+# \- Improved cart conflict explanations.
 
-# \- Improved Groq tool calling and conversational follow-ups
+# \- Ran local automated tests on Windows.
 
-# 
+# \- 121 tests passed.
 
-# \### Issue encountered
+# \- 30/30 combined guardrail checks passed.
 
-# Groq returned HTTP 400 during a follow-up question.
+# \- 35/40 sample intents succeeded.
 
-# The initial live verification passed only 1 of 5 checks.
+# \- Five impossible requests were safely refused.
 
-# 
-
-# \### Resolution
-
-# Applied an AI-assisted patch clarifying tool argument instructions,
-
-# improving fallback handling and adding regression tests.
+# \- Zero constraint violations observed.
 
 # 
 
-# \### Verification
+# AI assistance:
 
-# \- 113 automated tests passed
+# Used ChatGPT/Codex to assist with implementation,
 
-# \- 30/30 guardrail checks passed
-
-# \- 5/5 live Groq checks passed
-
-# \- 35/40 sample evaluations passed
-
-# \- 0 detected constraint violations
-
-# \- Database restart persistence passed
+# deployment configuration, debugging and test design.
 
 # 
 
-# \### AI assistance
+# Pending verification:
 
-# ChatGPT and Codex assisted with implementation, debugging,
+# \- Neon database connection.
 
-# test generation and documentation. I installed the changes
+# \- Public Vercel deployment.
 
-# and ran the verification commands locally.
+# \- Hosted MCP and Groq verification.
+
+# \- Production persistence testing.
 

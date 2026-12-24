@@ -129,4 +129,4 @@ def last_meal(key):
         row = c.execute(
             "SELECT response FROM turns WHERE chat=? ORDER BY id DESC LIMIT 1", (key,)
         ).fetchone()
-    return json.loads(row[0]).get("meal", {}) if row else {}
+    return json.loads(row["response"]).get("meal", {}) if row else {}

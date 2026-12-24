@@ -382,8 +382,9 @@ def view_cart() -> Cart:
 def ticket(c, row, cart, stage):
     key = secrets.token_urlsafe(24)
     expires = time.time() + TTL
+    c.execute("DELETE FROM previews WHERE owner=?", (uid.get(),))
     c.execute(
-        "INSERT OR REPLACE INTO previews VALUES(?,?,?,?,?,?)",
+        "INSERT INTO previews VALUES(?,?,?,?,?,?)",
         (key, uid.get(), row["revision"], cart.model_dump_json(), expires, stage),
     )
     c.execute(

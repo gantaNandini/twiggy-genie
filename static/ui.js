@@ -301,6 +301,7 @@ async function send(message, fromInput = false, adjust = null) {
   clearApproval();
   if (fromInput) $("query").value = "";
   resizeQuery();
+  const previous = $("messages").lastElementChild;
   bubble(message, true);
   if (focusBack && matchMedia("(pointer:fine)").matches)
     $("query").focus({ preventScroll: true });
@@ -373,15 +374,29 @@ async function send(message, fromInput = false, adjust = null) {
           if (!count) details.remove();
           else {
             details.hidden = false;
-            summary.textContent = data.order
-              ? "Order details"
-              : data.cart
-                ? "How the total was checked"
-                : "How Genie searched";
+            summary.textContent = data.conflict
+              ? "How Genie checked the cart"
+              : data.order
+                ? "Order details"
+                : data.cart
+                  ? "How the total was checked"
+                  : "How Genie searched";
           }
           words.textContent = data.message;
           if (data.thread_id) setThread(data.thread_id);
           paintMeal(data.meal);
+          if (data.conflict) {
+            if (
+              previous?.dataset.blocked &&
+              previous.previousElementSibling?.textContent === message &&
+              previous.dataset.blocked === data.message
+            ) {
+              previous.previousElementSibling.remove();
+              previous.remove();
+            }
+            box.dataset.blocked = data.message;
+            renderConflict(words, box, data.conflict);
+          }
           showAlternatives(box, data.alternatives);
           if (data.unsaved)
             toast("Reply ready, but this chat could not be saved.");
@@ -438,7 +453,7 @@ async function send(message, fromInput = false, adjust = null) {
           if (
             data.suggestions?.length ||
             data.retry ||
-            (data.kind === "refused" && !data.offer)
+            (data.kind === "refused" && !data.offer && !data.conflict)
           ) {
             const actions = make("div", "", box, "suggestions");
             if (data.edit_meal) button("Edit meal", actions, () => editMeal());

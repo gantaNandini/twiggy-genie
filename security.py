@@ -39,7 +39,7 @@ class RateWindow:
 class Boundary:
     def __init__(self, endpoint):
         self.endpoint = endpoint
-        self.window = RateWindow()
+
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -76,7 +76,7 @@ class Boundary:
             return await reject(400, "Use one authorization header.")
         if private and scope["method"] in {"POST", "PUT", "PATCH", "DELETE"}:
             host = (scope.get("client") or ("unknown",))[0]
-            if path in LIMITS and not self.window.allow(path, host):
+            if path in LIMITS and not scope["app"].window.allow(path, host):
                 return await reject(
                     429, "Too many requests. Wait one minute and retry."
                 )

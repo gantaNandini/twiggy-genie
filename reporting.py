@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter
 from fastapi.responses import FileResponse, JSONResponse
 
-from store import ROOT, load_json
+from store import HOSTED, ROOT, load_json
 
 router = APIRouter()
 INTENTS = {x["id"]: x for x in load_json("intents.json")}
@@ -76,7 +76,7 @@ def save(name, rows, **metrics):
 
 def read_suite(suite):
     example, local = FILES[suite]
-    user = os.getenv("TWIGGY_LOCAL_REPORTS") == "1" and (ROOT / local).is_file()
+    user = not HOSTED and os.getenv("TWIGGY_LOCAL_REPORTS") == "1" and (ROOT / local).is_file()
     filename = local if user else example
     if not filename:
         return None

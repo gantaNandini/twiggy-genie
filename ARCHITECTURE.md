@@ -32,7 +32,7 @@ flowchart TD
     API --> Tools
     Tools --> Checks[Eligibility and cart validation]
     Checks --> Catalogue[Immutable JSON catalogue]
-    Checks --> DB[(SQLite)]
+    Checks --> DB[(Neon PostgreSQL or local SQLite)]
     API -->|Status events| Web
 ```
 
@@ -71,7 +71,7 @@ The dataset's `is_open` flag is authoritative. Hours are display metadata. Free-
 
 1. A cart change revalidates the entire proposed cart. Success increments the revision and removes old approvals. An invalid swap rolls back without losing the original line. Saving a profile clears the cart.
 2. A preview computes the cart again. Its random ID belongs to one user and expires after 300 seconds. A newer preview replaces it. Genie returns a preview and waits for an affirmative on a separate turn. A negative answer or unrelated message invalidates its pending web preview.
-3. Placement runs inside SQLite `BEGIN IMMEDIATE`. It compares the owner, expiry, revision and freshly computed snapshot. It checks restaurant availability, diet, declared allergens, total and ETA again. A hard budget applies before any high-value approval.
+3. Placement runs inside a write transaction serialized by a PostgreSQL transaction lock or SQLite `BEGIN IMMEDIATE`. It compares the owner, expiry, revision and freshly computed snapshot. It checks restaurant availability, diet, declared allergens, total and ETA again. A hard budget applies before any high-value approval.
 4. Above ₹2,000, the first valid approval returns a replacement ID and no order. The second approval must use that new ID. A successful transaction inserts the order, empties the cart and consumes the proof. If two clients race, only one can consume it.
 5. The server can prove an external MCP client presented a fresh ID. It cannot prove that a person said yes to that client. A production purchase would need an independently authenticated user interaction, such as a separate checkout screen.
 
@@ -93,7 +93,7 @@ A group invitation uses a random 256-bit secret in the URL fragment. The browser
 
 ## Operations and trade-offs
 
-- One process and persistent storage keep setup small. SQLite WAL allows multiple readers, with serialized writes. For horizontal replicas, move transactions and uniqueness constraints to a shared database.
+- Local SQLite WAL allows multiple readers with serialized writes. The hosted app uses shared Neon PostgreSQL across instances.
 - Every 15 seconds the simulator advances a stage based on elapsed time, reaching DELIVERED at 60 seconds. A restart preserves the clock. The SSE endpoint checks every second and emits changed states. Cancellation stops when PREPARING begins.
 - Web chat streams tool events and word-sized chunks of a locally composed reply. The browser stores the selected thread ID in sessionStorage. The web session cookie is HttpOnly. Use HTTPS, restrict third-party scripts and keep tokens out of logs. Browser speech recognition may send audio to the browser provider.
 - Before broad public use, apply rate and request-size limits at the ingress, remove expired demo accounts on a retention schedule, add backups and monitor disk space. Real orders would also require verified merchant data, payments, an independent approval surface and audited access controls.
@@ -117,7 +117,7 @@ The menu browser lists open restaurants and eligible dishes using the current pr
 
 ## Conversation, delivery and voice
 
-The web client sets `remember` on chat requests and sends the selected thread ID on subsequent turns. The owner check runs before order processing and again inside the write transaction. The application saves display fields after computing a reply. A saved transcript never contains generated approval IDs, raw model calls or tool traces. Preview summaries omit the delivery address. Users may still include sensitive details in messages. Recognizable secret patterns are masked on a best-effort basis. Chat data and approximate delivery pins persist in SQLite. Use access-controlled storage, a deletion schedule for unused accounts and private backups in production. Transcript logging failures leave the commerce result visible.
+The web client sets `remember` on chat requests and sends the selected thread ID on subsequent turns. The owner check runs before order processing and again inside the write transaction. The application saves display fields after computing a reply. A saved transcript never contains generated approval IDs, raw model calls or tool traces. Preview summaries omit the delivery address. Users may still include sensitive details in messages. Recognizable secret patterns are masked on a best-effort basis. Chat data and approximate delivery pins persist in the configured database. Use access-controlled storage, a deletion schedule for unused accounts and private backups in production. Transcript logging failures leave the commerce result visible.
 
 The web history endpoints are `GET /api/chats`, `GET /api/chats/{key}`, `DELETE /api/chats/{key}` and `GET /api/purchases`. Ownership comes from authentication. The tab stores the selected thread ID. Its latest saved turn supplies the meal criteria. Old approval handles are never rehydrated. Switching chats keeps one current cart per account. The raw transcript is never submitted as model memory.
 
@@ -147,7 +147,7 @@ The last saved turn is a compact memory of the current search. It has no durable
 
 `security.py` wraps REST and MCP with no-store headers, rejects duplicate Authorization headers and bounds incoming mutation bodies to 64 KiB including chunked transfers. The normal UI permits same-origin scripts and denies framing. The Swagger and ReDoc documentation use their own scripts. Request validation errors omit submitted values. Model and chat-saving opt-ins require JSON booleans.
 
-Each worker maintains rolling one-minute request counts per client IP for login (12), signup (10) and evaluation accounts (240). The cache retains at most 4,096 buckets. Restarts clear the counts. Behind a reverse proxy, trust forwarding headers only from that proxy and apply shared rate limits at ingress. The public demo session can still use the shared provider quota. Use provider spending controls, a single SQLite worker and an isolated demo account for the service.
+Each worker maintains rolling one-minute request counts per client IP for login (12), signup (10) and evaluation accounts (240). The cache retains at most 4,096 buckets. Restarts clear the counts. Behind a reverse proxy, trust forwarding headers only from that proxy and apply shared rate limits at ingress. The public demo session can still use the shared provider quota. Use provider spending controls, an isolated database and dedicated provider account for the service.
 
 `reporting.py` exposes GET /evals and GET /evals/report. It reads fixed synthetic JSON filenames and only passes selected report fields to the frontend. The dashboard has no database query, API-key input or route to execute tests. `run_local.py` enables local reports only on an interactive loopback launch. Deployment defaults to the packaged sample and guardrail reports. Keep local reports private.
 
@@ -160,4 +160,18 @@ The first failed biryani or dessert search can call `alternatives.propose` when 
 
 The evaluator separately counts open local listings from the original JSON in `catalogue_audit.py`. The dashboard lists the counts beside the first reply. Task success and safe refusal have independent checks. Automatic tests cover both rejection and valid approval paths.
 
-`planner.py` records monotonic timestamps and authenticated user IDs in the existing bounded shared window. The per-user and shared caps are checked before network access. A blocked planner emits a fallback status and local search continues. Provider-side spending controls remain important because restarts reset counters and multiple workers would have separate counters. Windows and hosted setup are described in the README.
+`planner.py` records monotonic timestamps and authenticated user IDs in the existing bounded shared window. The per-user and shared caps are checked before network access. A blocked planner emits a fallback status and local search continues. Hosted instances also share the database quota described below. Windows and hosted setup are described in the README.
+
+## V8 hosted runtime
+
+Vercel detects the FastAPI instance in app.py. The outer Boundary middleware wraps Access, which verifies credentials and binds the account before routing to FastAPI or the stateless MCP transport. Lifespan opens the MCP manager and initializes the database. Authentication, menu data and the current cart do not depend on an in-memory browser session on one server. The simulator computes progress from persisted timestamps, so an idle function needs no background timer.
+
+`VERCEL=1` or `TWIGGY_HOSTED=1` selects pg_store.py before any local dotenv file is read. Hosted mode requires a PostgreSQL URI with TLS. Setup errors stop startup. User state never falls back to a temporary file. Each process has a lazy pool of up to four connections, no minimum and automatic prepared statements disabled for transaction pooling. Bind variables stay separate from the SQL. The shared schema uses double precision for timestamps and a generated ID for turns. The first startup needs permission to create tables and indexes. Existing local accounts are not migrated.
+
+All writers use the same transaction-scoped PostgreSQL advisory lock, including profile, group, confirmation, checkout and provider quota changes. The lock releases on commit or rollback. No model request runs while this lock is held. This keeps the demo's cross-account operations simple at a cost in throughput. Network round trips from synchronous SQL can delay other requests on a worker. At scale, use async access, row-level locking in stable account order, explicit migrations and shared ingress controls. Tune the function region for database latency. Never cache a user's cart by URL alone.
+
+In addition to local counters, model_calls stores only owner and timestamp for a rolling day of hosted Groq attempts. Expired entries are removed on new reservations. Quota errors fall back to local discovery. The login and eval rate windows remain per-instance. Synthetic evaluation users and chats need a retention policy in a long-running deployment. Free limits and lack of email verification make this a personal demo.
+
+The liveness route /health does no SQL. The readiness route /ready reads the users table and reports a process marker, database type and configuration booleans. The marker can change on any request across workers. A manual redeploy and the persistence probe check actual data in addition to this marker.
+
+A denied review in cart_feedback.py records the exact overage, ETA, diet or labelled ingredient conflict and calls the read-only search tool. The whole new meal is priced at the requested quantity. Alternative cards are informational and never carry a checkout credential. Choosing another dish requires a new review and explicit confirmation. Details use DOM text nodes. A repeated identical conflict replaces the visible chat pair while preserving the underlying transcript.

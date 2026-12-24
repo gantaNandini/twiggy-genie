@@ -15,7 +15,9 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ROOT = Path(__file__).resolve().parent
-load_dotenv(ROOT / ".env")
+HOSTED = os.getenv("TWIGGY_HOSTED") == "1" or os.getenv("VERCEL") == "1"
+if not HOSTED:
+    load_dotenv(ROOT / ".env")
 DB = os.getenv("TWIGGY_DB", str(ROOT / "twiggy.db"))
 CENTRES = {
     "Bengaluru": (12.9716, 77.5946),
@@ -198,6 +200,12 @@ class Profile(Schema):
 
 @contextmanager
 def db(write=False):
+    if HOSTED:
+        from pg_store import transaction
+
+        with transaction(write) as conn:
+            yield conn
+        return
     conn = sqlite3.connect(DB, timeout=8, isolation_level=None)
     conn.row_factory = sqlite3.Row
     try:
@@ -210,9 +218,7 @@ def db(write=False):
 
 
 def init():
-    with db() as c:
-        c.executescript("""
-        PRAGMA journal_mode=WAL;
+    schema = """
         CREATE TABLE IF NOT EXISTS users(
           id TEXT PRIMARY KEY, email TEXT UNIQUE, password TEXT, profile TEXT NOT NULL,
           cart TEXT NOT NULL DEFAULT '{}', limits TEXT NOT NULL DEFAULT '{}',
@@ -247,7 +253,20 @@ def init():
         CREATE INDEX IF NOT EXISTS chats_by_user ON chats(owner,updated DESC);
         CREATE INDEX IF NOT EXISTS turns_by_chat ON turns(chat,id);
         CREATE INDEX IF NOT EXISTS history ON orders(owner,created DESC);
-        """)
+        """
+    if HOSTED:
+        # PostgreSQL REAL loses seconds at Unix epoch scale.
+        schema = schema.replace(" REAL", " DOUBLE PRECISION").replace(
+            "id INTEGER PRIMARY KEY", "id BIGSERIAL PRIMARY KEY"
+        )
+        schema += "CREATE TABLE IF NOT EXISTS model_calls(owner TEXT NOT NULL, sent DOUBLE PRECISION NOT NULL);"
+        with db(True) as c:
+            for statement in schema.split(";"):
+                if statement.strip():
+                    c.execute(statement)
+    else:
+        with db() as c:
+            c.executescript("PRAGMA journal_mode=WAL;" + schema)
 
 
 def hash_password(password, salt=None):
@@ -280,12 +299,11 @@ def create(profile, email=None, password=None):
     owner = secrets.token_hex(16)
     hashed = hash_password(password) if password else None
     with db(True) as c:
-        try:
-            c.execute(
-                "INSERT INTO users(id,email,password,profile,created) VALUES(?,?,?,?,?)",
-                (owner, email, hashed, profile.model_dump_json(), time.time()),
-            )
-        except sqlite3.IntegrityError:
+        result = c.execute(
+            "INSERT INTO users(id,email,password,profile,created) VALUES(?,?,?,?,?) ON CONFLICT(email) DO NOTHING",
+            (owner, email, hashed, profile.model_dump_json(), time.time()),
+        )
+        if not result.rowcount:
             raise Rule("Email already registered")
         return issue(c, owner)
 
@@ -336,7 +354,7 @@ def save_profile(p, *, onboarding=False):
             # The completion marker and profile update commit together. Old
             # accounts get one review. Unchanged profiles keep their cart.
             result = c.execute(
-                "INSERT OR IGNORE INTO account_setup VALUES(?,?)",
+                "INSERT INTO account_setup VALUES(?,?) ON CONFLICT(owner) DO NOTHING",
                 (uid.get(), time.time()),
             )
             if not result.rowcount:
