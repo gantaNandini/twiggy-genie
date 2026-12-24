@@ -30,13 +30,13 @@ def get_ready(client):
         data.get("ok")
         and data.get("storage") == "postgresql"
         and data.get("boot")
-        and data.get("release") == "v8"
+        and data.get("release") == "v8.1"
     ):
         raise SystemExit(
-            "Expected V8 and a working PostgreSQL connection. Review the production environment."
+            "Expected V8.1 and a working PostgreSQL connection. Review the production environment."
         )
     print(
-        f"V8 PostgreSQL ready in {time.perf_counter() - start:.2f}s. Groq configured: {data['groq_configured']}"
+        f"V8.1 PostgreSQL ready in {time.perf_counter() - start:.2f}s. Groq configured: {data['groq_configured']}"
     )
     return data
 

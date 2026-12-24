@@ -15,6 +15,7 @@ from starlette.datastructures import Headers
 
 import commerce
 import delivery
+import dish_search
 import genie
 import group
 import history
@@ -90,7 +91,7 @@ def ready():
     return JSONResponse(
         {
             "ok": True,
-            "release": "v8",
+            "release": "v8.1",
             "boot": getattr(api.state, "boot", None),
             "storage": "postgresql" if HOSTED else "sqlite",
             "groq_configured": planner.enabled() and planner.provider() == "Groq",
@@ -185,6 +186,7 @@ def update(profile: Profile):
 # HTTP query parameters arrive as strings. Parse bounded integers here while
 # preserving strict integer validation on the MCP JSON transport.
 class Filters(Schema):
+    dish_category: dish_search.Category | None = None
     include_dishes: bool = False
     cuisine: str | None = None
     veg: bool = False
@@ -213,6 +215,11 @@ class Edit(Schema):
     dish_id: str | None = None
     quantity: int = Field(default=0, ge=0, le=50)
     clear: bool = False
+
+
+@api.get("/api/search-vocabulary")
+def search_vocabulary():
+    return dish_search.vocabulary()
 
 
 @api.get("/api/restaurants")

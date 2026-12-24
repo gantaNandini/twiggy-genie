@@ -9,8 +9,8 @@ from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
+import dish_search
 from delivery import Journey, journey
-from language import SPELLINGS
 from store import (
     CENTRES,
     Diet,
@@ -191,8 +191,9 @@ def search_restaurants(
     max_spice: Spice = 5,
     city: str | None = None,
     include_dishes: bool = False,
+    dish_category: dish_search.Category | None = None,
 ) -> Results:
-    """Open local restaurants with matching dishes. max_price in INR per dish, max_eta in minutes, min_rating for restaurant. Query by restaurant name, ID or dish words. Profile restrictions always apply. Set include_dishes to get all matching items."""
+    """Open local restaurants with matching dishes. max_price in INR per dish, max_eta in minutes, min_rating for restaurant. Use cuisine for the restaurant and dish_category for the food itself. Query by restaurant name, ID or dish words. Profile restrictions always apply. Set include_dishes to get all matching items."""
     with db() as c:
         row, p = user(c)
         pinned = json.loads(row["limits"])
@@ -205,9 +206,9 @@ def search_restaurants(
         "max_total": cap(max_price, pinned.get("max_total")),
         "max_eta": cap(max_eta, pinned.get("max_eta")),
     }
-    terms = [SPELLINGS.get(w, w) for w in query.lower().split()]
-    if "biryani" in terms and p.city == "Hyderabad":
-        terms = [w for w in terms if w not in ("hyderabad", "in", "hyd")]
+    terms = dish_search.terms_for(query, p.city)
+    if query.strip() and not terms:
+        return Results(restaurants=[])
     matches = []
     for rid, raw in restaurants.items():
         if raw["city"] != p.city or not raw["is_open"] or raw["rating"] < min_rating:
@@ -221,11 +222,16 @@ def search_restaurants(
             continue
         r = location(raw, p)
         eligible = []
+        venue_words = set(dish_search.tokenize(r.id + " " + r.name))
+        by_venue = query.strip().casefold() in (r.name.casefold(), r.id.casefold())
         for d in menus[rid]:
-            words = (r.id + " " + r.name + " " + d["name"]).lower()
-            if "biryani" in terms and "biryani" not in d["name"].lower().split():
+            if not dish_search.belongs(d, dish_category):
                 continue
-            if not all(word in words for word in terms):
+            if (
+                terms
+                and not by_venue
+                and not dish_search.matches(d, terms, venue_words)
+            ):
                 continue
             if (
                 not min_spice <= d["spice_level"] <= max_spice

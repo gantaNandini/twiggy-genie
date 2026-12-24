@@ -60,6 +60,26 @@ async def smoke(base):
                     "restaurants"
                 ]
                 assert venues and not any("description" in r for r in venues)
+                sweets = await call(
+                    "search_restaurants", dish_category="dessert", include_dishes=True
+                )
+                assert sweets["restaurants"]
+                for r in sweets["restaurants"]:
+                    assert all(
+                        "peanut" not in d["allergens"]
+                        and d["name"].split(" (")[0]
+                        in {
+                            "Chocolate Brownie",
+                            "Fruit Custard",
+                            "Gulab Jamun",
+                            "Rasmalai",
+                            "Peanut Chikki",
+                        }
+                        for d in r["matching_dishes"]
+                    )
+                assert not (await call("search_restaurants", query="briyani"))[
+                    "restaurants"
+                ]
                 menu = await call("get_menu", restaurant_id="R007")
                 assert "description" not in menu["restaurant"]
                 await call("add_to_cart", error=True, dish_id="D0002")

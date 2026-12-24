@@ -13,6 +13,7 @@ import httpx
 from pydantic import Field
 
 from commerce import cap
+from language import normalize_food
 from store import HOSTED, Diet, Schema, dishes, normalize, restaurant_index, uid
 
 BASE = "https://api.groq.com/openai/v1"
@@ -166,8 +167,8 @@ def parse_tool(message, model, tokens):
     schema = {"search_restaurants": Search, "ask_genie": Question}[kind]
     data = schema.model_validate_json(fn["arguments"])
     if isinstance(data, Search):
-        data.query = " ".join(data.query.lower().split())
-        if set(data.query.split()) - VOCAB or (
+        data.query = " ".join(normalize_food(data.query).split())
+        if set(data.query.split()) - VOCAB - {"dessert"} or (
             data.cuisine and data.cuisine.lower() not in CUISINES
         ):
             raise ValueError("Outside the menu vocabulary")
@@ -310,7 +311,10 @@ def restrict(plan, suggestion):
     """Never loosen a recognized constraint to satisfy model output."""
     plan = plan.copy()
     plan["query"] = plan["query"] or suggestion.query.strip().lower()
-    plan["cuisine"] = plan["cuisine"] or suggestion.cuisine
+    # The model may infer a venue cuisine from a dish. Never let that
+    # hide a matching food in another kitchen.
+    if not plan["query"]:
+        plan["cuisine"] = plan["cuisine"] or suggestion.cuisine
     plan["max_total"] = cap(plan["max_total"], suggestion.max_price)
     plan["max_eta"] = cap(plan["max_eta"], suggestion.max_eta)
     plan["min_spice"] = max(plan["min_spice"], suggestion.min_spice)

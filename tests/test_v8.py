@@ -59,7 +59,7 @@ def test_neon_endpoint_and_driver_binding():
 def test_readiness_safe(customer, monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "placeholder-test-value")
     r = customer.get("/ready")
-    assert r.json()["storage"] == "sqlite" and r.json()["release"] == "v8"
+    assert r.json()["storage"] == "sqlite" and r.json()["release"] == "v8.1"
     assert (
         "placeholder-test-value" not in r.text
         and "no-store" in r.headers["cache-control"]

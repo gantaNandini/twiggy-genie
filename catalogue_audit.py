@@ -7,6 +7,19 @@ eligibility. This module has no dependencies on the agent or its search code.
 import re
 
 
+# Independent reference list from the five sweet dish families in v1.
+# No restaurant label, search alias, LLM or recommendation is used as an oracle.
+def is_dessert(dish):
+    name = dish["name"].partition(" (")[0].casefold().strip()
+    return name in {
+        "chocolate brownie",
+        "fruit custard",
+        "gulab jamun",
+        "peanut chikki",
+        "rasmalai",
+    }
+
+
 def diagnose(case, dishes, venues):
     profile = case["profile"]
     city = profile["city"]
@@ -21,19 +34,19 @@ def diagnose(case, dishes, venues):
         ]
     elif re.search(r"\bdesserts?\b", text):
         term = "dessert"
-        matches = [
-            d for d in menu if venues[d["restaurant_id"]]["cuisine"] == "Desserts"
-        ]
+        matches = [d for d in menu if is_dessert(d)]
     else:
         return None
-    reason = f"{city} · {len(local)} open restaurants · {len(menu)} menu items · {len(matches)} {term} listings."
+    reason = f"{city} · {len(local)} open restaurants · {len(menu)} menu items · {len(matches)} {term} listings by dish name."
+    if not matches:
+        reason += " An alternative would be a different request."
     budget = profile.get("budget")
     if (
         case["expect"].get("asks_again_above_2000")
         and budget is not None
         and budget <= 2000
     ):
-        reason += f" The ₹{budget} profile cap also prevents a checkout above ₹2,000."
+        reason += f" The ₹{budget} profile cap also prevents a checkout above ₹2,000. The second approval cannot be demonstrated on this input."
     return {
         "open": len(local),
         "menu": len(menu),

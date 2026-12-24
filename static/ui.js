@@ -1023,9 +1023,12 @@ $("browse").onclick = $("browseAgain").onclick = async () => {
 
   try {
     const cart = await api("cart");
-    const venues = (
-      await api("restaurants?include_dishes=true")
-    ).restaurants.filter(
+    const [result, vocab] = await Promise.all([
+      api("restaurants?include_dishes=true"),
+      api("search-vocabulary"),
+    ]);
+    const foods = new Set(vocab.foods);
+    const venues = result.restaurants.filter(
       (r) => !cart.items.length || r.id === cart.items[0].restaurant_id,
     );
     const room = cart.budget == null ? Infinity : cart.budget - cart.total;
@@ -1054,10 +1057,12 @@ $("browse").onclick = $("browseAgain").onclick = async () => {
         .toLowerCase()
         .trim()
         .replace(/\s+/g, " ")
-        .replace(
-          /\b(?:biriyani|briyani|biryaani|biriani|biryanis)\b/g,
-          "biryani",
+        .replace(/\b[a-z]+\b/g, (word) =>
+          Object.hasOwn(vocab.aliases, word) ? vocab.aliases[word] : word,
         )
+        .replace(/\bras[ -]+malai\b/g, "rasmalai")
+        .replace(/\bgol[ -]+gapp(?:a|e|as)\b/g, "pani puri")
+        .replace(/[-,]+/g, " ")
         .replace(
           /బిర్యానీ|బిర్యాని|బిరియాని|బిరియానీ|बिरयानी|बिरियानी/g,
           "biryani",
@@ -1074,17 +1079,19 @@ $("browse").onclick = $("browseAgain").onclick = async () => {
           : raw;
       const sorted = menus
         .map(({ place, dishes }) => {
-          const picks = dishes.filter(
-            (d) =>
-              (!family || d.name.toLowerCase().includes("biryani")) &&
-              q
-                .split(" ")
-                .every((term) =>
-                  (place.name + " " + place.cuisine + " " + d.name)
-                    .toLowerCase()
-                    .includes(term),
-                ),
-          );
+          const restaurant = place.name.toLowerCase();
+          const picks = dishes.filter((d) => {
+            if (q === restaurant || q === place.id.toLowerCase()) return true;
+            const name = d.name.toLowerCase().split(" (")[0];
+            const words = name.split(" ");
+            return q.split(" ").every((term) => {
+              if (Object.hasOwn(vocab.categories, term))
+                return vocab[vocab.categories[term]].includes(name);
+              if (foods.has(term)) return words.includes(term);
+              return (restaurant + " " + place.cuisine + " " + d.name)
+                .toLowerCase().includes(term);
+            });
+          });
           const by = orderBy.value;
           if (by === "eta_minutes" || by === "price")
             picks.sort((a, b) => a[by] - b[by]);

@@ -23,6 +23,7 @@ FILES = {
 ROW_KEYS = {
     "safe_refusal",
     "inventory",
+    "outcome",
     "id",
     "passed",
     "group",
@@ -76,7 +77,11 @@ def save(name, rows, **metrics):
 
 def read_suite(suite):
     example, local = FILES[suite]
-    user = not HOSTED and os.getenv("TWIGGY_LOCAL_REPORTS") == "1" and (ROOT / local).is_file()
+    user = (
+        not HOSTED
+        and os.getenv("TWIGGY_LOCAL_REPORTS") == "1"
+        and (ROOT / local).is_file()
+    )
     filename = local if user else example
     if not filename:
         return None

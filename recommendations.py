@@ -4,32 +4,10 @@ import json
 import secrets
 import time
 
+import dish_search
 from commerce import diet_ok
+from dish_search import SNACKS, base_name
 from store import db, uid
-
-SNACKS = {
-    "bhel puri",
-    "vada pav",
-    "pav bhaji",
-    "pani puri",
-    "dabeli",
-    "medu vada",
-    "idli sambar",
-    "rava upma",
-    "sprouts chaat",
-    "peanut chikki",
-    "chicken kathi roll",
-    "masala dosa",
-    "mysore masala dosa",
-    "chilli paneer",
-    "veg manchurian",
-    "quinoa salad",
-    "paneer tikka salad",
-}
-
-
-def base_name(d):
-    return d["name"].split(" (")[0].casefold()
 
 
 def save_offer(owner_revision, payload):
@@ -78,21 +56,6 @@ async def shortlist(call, plan, limit, profile, revision, egg, snack, venue_id, 
             "search_restaurants", **filters, max_price=maximum, include_dishes=True
         )
         venues = [r for r in data["restaurants"] if not venue_id or r["id"] == venue_id]
-        if category == "snack":
-            venues = [
-                v
-                for v in venues
-                if v["cuisine"]
-                in (
-                    "Street Food",
-                    "South Indian",
-                    "Healthy",
-                    "Chinese",
-                    "Desserts",
-                    "North Indian",
-                )
-            ]
-            venues.sort(key=lambda v: v["cuisine"] != "Street Food")
         found = []
         for r in venues:
             for d in r["matching_dishes"]:
@@ -102,7 +65,7 @@ async def shortlist(call, plan, limit, profile, revision, egg, snack, venue_id, 
                     continue
                 if category == "veg" and d["veg_type"] != "veg":
                     continue
-                if not all(w in base_name(d).split() for w in filters["query"].split()):
+                if not dish_search.matches(d, filters["query"].split()):
                     continue
                 if not diet_ok(d, filters["diet"]):
                     continue

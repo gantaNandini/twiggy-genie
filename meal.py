@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import Field
 
 import commerce as c
+import dish_search
 import planner
 import taste
 from recommendations import SNACKS, base_name
@@ -73,10 +74,8 @@ def merge(plan, prior, text, snack, adjust):
         r"\b(spicy|hot|teekha|teekhi|tikha|masaledar|mild|milder|medium|light|low spice|no spice|any spice)\b",
         text,
     ):
-        # An earlier "spicy" or "mild" does not describe a dessert.
-        if plan["cuisine"] != "desserts" or before["cuisine"] == "desserts":
-            for name in ("min_spice", "max_spice"):
-                plan[name] = before[name]
+        for name in ("min_spice", "max_spice"):
+            plan[name] = before[name]
     if plan["max_total"] is None:
         plan["max_total"] = before.get("max_total")
     if plan["max_eta"] is None:
@@ -297,7 +296,7 @@ async def adjustments(call, answer, state, p, cart):
                 continue
             if "egg" in filters["query"].split() and d["veg_type"] != "egg":
                 continue
-            if not all(w in base_name(d).split() for w in filters["query"].split()):
+            if not dish_search.matches(d, filters["query"].split()):
                 continue
             cost = d["price"] * qty
             if cart["budget"] is not None and cost > cart["budget"]:

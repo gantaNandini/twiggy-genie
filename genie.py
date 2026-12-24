@@ -10,8 +10,8 @@ import ai_menu
 import alternatives
 import cart_feedback
 import delivery
+import dish_search
 import meal
-import multi
 import multilingual
 import planner
 from commerce import cap, change_meal_limit, diet_ok, mcp
@@ -161,10 +161,14 @@ def parse(text):
         re.search(r"\b(spicy|hot|teekha|teekhi|tikha|masaledar)\b", text)
     )
     cuisine = next(
-        (c for c in sorted(CUISINES) if re.search(r"\b" + c + r"\b", text)), None
+        (
+            c
+            for c in sorted(CUISINES - {"desserts", "biryani"})
+            if re.search(r"\b" + c + r"\b", text)
+        ),
+        None,
     )
-    if re.search(r"\b(desserts?|sweet|meetha|mithai)\b", text):
-        cuisine = "desserts"
+    dessert = bool(re.search(r"\b(desserts?|sweet|meetha|mithai)\b", text))
     target = re.split(
         r"\b(?:for something|instead of the old one try|swap .+? for|replace .+? with)\b",
         text,
@@ -179,8 +183,6 @@ def parse(text):
     if diet == "nonveg" and not terms and not re.search(SNACK, text):
         # Nonveg profiles allow vegetarian food too. Explicit requests should find meat.
         terms = ["chicken"]
-    if cuisine == "biryani" and "biryani" in terms:
-        cuisine = None
     restaurant = next(
         (
             r["id"]
@@ -198,8 +200,10 @@ def parse(text):
     if restaurant and restaurant in restaurants:
         name = restaurants[restaurant]["name"].lower()
         terms = [w for w in terms if w not in name.split() or text.count(w) > 1]
-        if "sweet" in name and "dessert" not in text:
-            cuisine = None
+        if "sweet" in name and "dessert" not in text and text.count("sweet") == 1:
+            dessert = False
+    if dessert:
+        terms.append("dessert")
     quantity = 1
     number = re.search(
         r"\b(?:for |make it |get me |order |add |^)(\d+|one|two|three|four|five|six|ten|ek|do|teen)\b(?!\s*(?:min|rupees|rs|ke andar|se kam))",
@@ -269,6 +273,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
     if adjust:
         message = "Refresh meal choices"
         use_model = False
+    budget_review = state.pop("review_budget", False)
     original = message
     if not adjust and not re.match(
         r"(?i)^(review |first$|second$|third$|option )", message.strip()
@@ -344,7 +349,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             matching = [
                 d
                 for d in dishes.values()
-                if all(w in d["name"].lower().split() for w in plan["query"].split())
+                if dish_search.matches(d, plan["query"].split())
                 and (
                     not plan["cuisine"]
                     or restaurants[d["restaurant_id"]]["cuisine"].lower()
@@ -420,7 +425,11 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         if packet.get("search_only"):
             # A yes to a search question only repeats discovery, never a cart action.
             if text in YES:
-                text = "suggest biryani"
+                text = (
+                    "suggest biryani"
+                    if not packet.get("change")
+                    else "Refresh meal choices"
+                )
                 use_model = False
                 if packet.get("change"):
                     adjust = meal.Adjust.model_validate(packet["change"])
@@ -532,6 +541,12 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             return reply(
                 "clarify",
                 "That selection is no longer active. Would you like to see fresh choices?",
+            )
+        if text in YES and budget_review and not approval:
+            return reply(
+                "clarify",
+                "What total should I use for the next search? Your profile limit will still apply.",
+                edit_meal=True,
             )
         if text in YES:
             if offer_row:
@@ -694,38 +709,6 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                 "clarify",
                 "You already have a cart. Would you like to review it first?",
                 suggestions=["Review cart", "Clear cart"],
-            )
-        wanted = [] if personal or adjust else multi.foods(text, parse)
-        if wanted:
-            whole = parse(text)
-            names = [multi.label(plan) for _, plan in wanted]
-            limit = cap(whole["max_total"], cart["budget"], p.budget)
-            picks = None
-            if not items:
-                picks = await multi.find(call, whole, wanted, limit)
-            if picks:
-                state.clear()
-                for dish, quantity in picks:
-                    await call(
-                        "add_to_cart",
-                        dish_id=dish["id"],
-                        quantity=quantity,
-                        max_total=whole["max_total"],
-                        **{
-                            k: whole[k]
-                            for k in ("exclude_allergens", "diet", "max_eta")
-                        },
-                    )
-                return await preview()
-            why = (
-                "Your cart already has a dish, so I’ll take these one at a time."
-                if items
-                else f"No single open restaurant in {p.city} has {' and '.join(names)} within your limits, and a cart holds one restaurant."
-            )
-            return reply(
-                "clarify",
-                f"{why} Which should I find first?",
-                suggestions=[f"Suggest {n}" for n in names],
             )
         snack = bool(re.search(SNACK, text))
         # Listing labels for an existing selection is a read-only question.
@@ -958,6 +941,12 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                 plan["quantity"] = qty_user
             if plan["min_spice"] > plan["max_spice"]:
                 return reply("clarify", "Would you like a mild dish or a spicy one?")
+        # Older saved plans and model replies may represent sweets as a cuisine.
+        if (plan["cuisine"] or "").lower() == "desserts":
+            plan["cuisine"] = None
+            if "dessert" not in plan["query"].split():
+                plan["query"] = (plan["query"] + " dessert").strip()
+        dessert = "dessert" in plan["query"].split()
         biryani = "biryani" in plan["query"].split()
         if biryani:
             snack = False
@@ -1191,15 +1180,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         remaining = cart["total"] - (old["subtotal"] if old else 0)
         limit = cap(budget, cart["budget"])
         if limit is not None and limit <= remaining:
-            held = (
-                f"Your cart already holds ₹{remaining} and the limit for this request is ₹{limit}, "
-                "so there’s no budget left for that addition."
-            )
-            return reply(
-                "refused",
-                held + " Clear the cart to start a new order, or change the budget.",
-                suggestions=["Clear cart", "Review cart", "Change my cart budget"],
-            )
+            raise Rule("There’s no budget left for that addition.")
         max_price = (limit - remaining) // qty if limit is not None else None
         if "cheaper" in text and old:
             max_price = cap(max_price, old["price"] - 1)
@@ -1216,6 +1197,12 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             plan["diet"] = max(
                 [plan["diet"] or "nonveg", cart["requested_diet"]], key=ranks.index
             )
+        if not items and qty > 1 and limit is not None and state.get("plan"):
+            smaller = await alternatives.smaller_portion(
+                call, plan, state, row["revision"], qty, limit, rid, snack
+            )
+            if smaller:
+                return smaller
         if not items and (egg or (snack and not plan["query"] and not plan["cuisine"])):
             picks = await shortlist(
                 call, plan, limit, p, row["revision"], egg, snack, rid, qty
@@ -1295,13 +1282,13 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             candidates.sort(key=lambda r: r["id"] != old["restaurant_id"])
         if "cheap" in text:
             candidates.sort(key=lambda r: r["min_price"])
-        for r in candidates[:5]:
+        for r in candidates:
             menu = await call("get_menu", restaurant_id=r["id"], available_only=True)
             choices = [
                 d
                 for d in menu["dishes"]
                 if (not old or d["id"] != old["id"])
-                and all(w in d["name"].lower().split() for w in plan["query"].split())
+                and dish_search.matches(d, plan["query"].split())
                 and diet_ok(d, plan["diet"])
                 and plan["min_spice"] <= d["spice_level"] <= plan["max_spice"]
                 and (max_price is None or d["price"] <= max_price)
@@ -1424,7 +1411,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                     row["revision"], {"search_only": True}
                 )
             return gap
-        if (plan["query"] or plan["cuisine"]) and plan["cuisine"] != "desserts":
+        if (plan["query"] or plan["cuisine"]) and not dessert:
             # Find a genuine alternative under identical constraints without changing the cart.
             # Keep a major ingredient or the requested staple when the exact dish is absent.
             shared = next(
@@ -1456,14 +1443,10 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
                 alternate = offer(alt["recommended"], alt["name"], True)
                 await meal.adjustments(call, alternate, state, p, cart)
                 return alternate
-        if plan["cuisine"] == "desserts":
+        if dessert:
             alternate = reply(
                 "refused",
-                f"Your cart is from {cart['restaurant_name']}, which has no dessert within your limits, "
-                "and a cart holds one restaurant. Review it first or clear it to switch."
-                if items
-                else f"I couldn’t find a dessert within your limits on our open {p.city} menus.",
-                suggestions=["Review cart", "Clear cart"] if items else [],
+                f"I couldn’t find a dessert within your limits on our open {p.city} menus.",
             )
             await meal.adjustments(call, alternate, state, p, cart)
             if not items and not rid and state.get("plan"):

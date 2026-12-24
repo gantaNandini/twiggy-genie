@@ -185,7 +185,7 @@ def check_live():
 
     if not __debug__:
         sys.exit("Use Python without -O.")
-    print("Creates simulated orders. Use only your own deployed V8 project.")
+    print("Creates simulated orders. Use only your own deployed V8.1 project.")
     base = ask_url()
     with httpx.Client(base_url=base, timeout=95, trust_env=False) as client:
         get_ready(client)

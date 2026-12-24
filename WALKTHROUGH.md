@@ -98,3 +98,10 @@ Use only after confirming every statement on the live URL. Adapt it in your own 
 Twiggy Genie lets customers find food, manage a cart and confirm simulated deliveries by chat, voice or an MCP client.  
 FastAPI and PostgreSQL enforce diet, allergy, budget and confirmation rules. Groq interprets requests and a local planner handles outages.  
 Next I’d add verified accounts, broader multilingual evaluation and more granular locking for simultaneous checkouts.
+
+## V8.1 search demo
+
+1. Show a spelling correction in Browse menus. Explain why “Biryani Express” can sell a brownie and why searching for biryani must inspect the dish.
+2. Reproduce the Pune ₹400 office order. Explain why the menu minimum is ₹920 for ten and how the app computes a four-serving alternative. Show the cart after asking to see alternatives.
+3. Open case 5 in the dashboard. Explain the conflict between the requested double confirmation and the hard cap. Show the separate Hyderabad regression in tests/test_v81.py.
+4. Describe what AI contributed to the search, evaluation and tests. Identify what you inspected or reproduced yourself. Keep your actual outcomes in DEVLOG.md.

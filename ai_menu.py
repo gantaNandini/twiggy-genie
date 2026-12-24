@@ -1,5 +1,6 @@
 """Ground the model's plan in live MCP results. No generated prices or raw prose."""
 
+import dish_search
 from recommendations import base_name, save_offer
 
 
@@ -115,6 +116,7 @@ async def discover(
     max_price,
     skip=(),
     local_lunch=False,
+    only_names=(),
 ):
     """Select and rank existing items. An offer can add for review only."""
     filters = {**plan, "max_price": max_price, "include_dishes": True}
@@ -125,9 +127,11 @@ async def discover(
         if rid and rid != venue["id"]:
             continue
         for d in venue["matching_dishes"]:
+            if only_names and base_name(d) not in only_names:
+                continue
             if base_name(d) in skip or (old and d["id"] == old["id"]):
                 continue
-            if not all(w in base_name(d) for w in plan["query"].lower().split()):
+            if not dish_search.matches(d, plan["query"].split()):
                 continue
             lines.append(dict(d, venue=venue["name"]))
 

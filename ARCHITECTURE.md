@@ -175,3 +175,13 @@ In addition to local counters, model_calls stores only owner and timestamp for a
 The liveness route /health does no SQL. The readiness route /ready reads the users table and reports a process marker, database type and configuration booleans. The marker can change on any request across workers. A manual redeploy and the persistence probe check actual data in addition to this marker.
 
 A denied review in cart_feedback.py records the exact overage, ETA, diet or labelled ingredient conflict and calls the read-only search tool. The whole new meal is priced at the requested quantity. Alternative cards are informational and never carry a checkout credential. Choosing another dish requires a new review and explicit confirmation. Details use DOM text nodes. A repeated identical conflict replaces the visible chat pair while preserving the underlying transcript.
+
+## V8.1 dish discovery and evaluation
+
+`language.normalize_food` applies a short dictionary of spelling and phrase variants. `dish_search.py` derives food words from the supplied catalogue. A recognized food word must occur in the dish or match a supported category. An exact venue name or ID can still retrieve its menu. The menu browser downloads the same vocabulary through an authenticated endpoint.
+
+`search_restaurants` accepts an optional `dish_category` of dessert, snack or biryani independently of the restaurant's `cuisine`. It walks each open local menu before ranking the eligible dishes. A specific dish request prevents an inferred model cuisine from hiding unrelated kitchens. Existing city, opening, diet, allergen, budget and ETA checks remain in commerce. Writes still revalidate the complete cart and confirmation.
+
+For an empty cart, the quantity helper reads matching options against the full meal cap. Dividing that cap by the lowest eligible unit price and rounding down gives the largest possible number of identical servings. When the original food is absent the reply labels a different food explicitly. A search token is scoped to the customer, cart revision and expiry. Accepting a smaller quantity or a different category runs discovery again. Selecting an option produces a separate preview. Existing carts retain their own quantity and conflict checks.
+
+`catalogue_audit.py` checks the raw menus using an independent list of dessert names. `evaluate.py` enforces strict price language, verifies the dish ID against the catalogue and checks quantities before continuing checkout. The evaluation report distinguishes task success from an unavailable request, a missed task and a detected violation. See [the case review](docs/V81-REVIEW.md).

@@ -2,6 +2,10 @@
 
 This is a personal competition demo. All food orders are simulated. You control the GitHub push and deployment. No payment, database password or Groq key is included.
 
+## Updating an existing V8 deployment
+
+Keep the same Vercel project, GitHub repository, Neon branch and secrets. No database migration is required. Run the local checks, review the diff and push through the linked production branch. Verify the new release via /ready before running the three live checks below. Sections on initial setup are only for new deployments.
+
 ## 1. Stay on the free plans
 
 Use [Vercel Hobby](https://vercel.com/docs/plans/hobby) for a personal, non-commercial project, [Neon Free](https://neon.com/pricing) for PostgreSQL and a [Groq Free account](https://console.groq.com/docs/rate-limits) for optional model calls. Confirm eligibility, current quotas and terms in each dashboard. Stop if any screen requires an upgrade, an add-on, a credit card or paid compute. Keep automatic upgrades off. Free plans can suspend or throttle requests, and availability cannot be guaranteed.
@@ -12,7 +16,7 @@ Keep the database project and production app active through 31 January 2027. A f
 
 Run CHECK-WINDOWS.cmd from the repository. The local launcher keeps the Windows SQLite file. The first run installs three PostgreSQL packages as well. If a moved environment fails, create a fresh virtual environment. Keep your old DEVLOG and add the work you actually reviewed and tested.
 
-Use VS Code Source Control to inspect and stage the V8 files and the removal of the old render.yaml. Keep the existing repository history. Do not stage .env, passwords, database files, .vercel/, local-*.json or live-results.json. Confirm .env.example has a blank key. Run these checks in Command Prompt.
+Use VS Code Source Control to inspect and stage the V8.1 files. Keep the existing repository history. Do not stage .env, passwords, database files, .vercel/, local-*.json or live-results.json. Confirm .env.example has a blank key. Run these checks in Command Prompt.
 
 ```cmd
 git check-ignore -v .env
@@ -49,7 +53,7 @@ The tracked Vercel configuration already sets TWIGGY_HOSTED=1 and GROQ_MODEL=ope
 
 On your Windows PC, open an Incognito window, ideally on a mobile hotspot. Replace the sample domain with your actual stable production domain. Never send credentials in the URL.
 
-- Open `https://YOUR-DOMAIN/ready`. Expect ok true, release v8, storage postgresql and groq_configured true. Configured only means a server credential is present.
+- Open `https://YOUR-DOMAIN/ready`. Expect ok true, release v8.1, storage postgresql and groq_configured true. Configured only means a server credential is present.
 - Visit the root page. Create a test account, finish onboarding and try a meal. Sign out and log in. Verify chat, map, prices, voice and checkout. Check a second account cannot see your first cart.
 - Run the scripts below, **one at a time**. Paste only your own HTTPS root when asked. These scripts use synthetic accounts and simulated orders. No local copy of the Vercel or Neon password is required.
 
