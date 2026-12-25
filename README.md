@@ -295,10 +295,8 @@ For the V6 checks, install Playwright separately with `python -m pip install pla
 
 **OpenAI Codex** generated the initial service, MCP tools, web interface, tests, evaluation code and documentation from the supplied brief and dataset. Later versions used it for Groq integration, multilingual phrases, hands-free voice, history and food memory, security checks, onboarding, Vercel/PostgreSQL setup and dish discovery.
 
-**Claude** helped on 24 December 2026 with live deployment checks, fixes for two-item requests and carried-over spice filters, and MCP Inspector testing.
+**My part:** I supplied the brief and dataset and described how the app should behave. I chose free hosting on Vercel, set up the deployment, database and secrets, and decided what to push. I ran the local and live checks, including MCP Inspector and data persistence across redeploys. I tested the live site by voice and typing, and my recordings exposed two bugs (spoken cancel, and an earlier dish sticking to later searches) that were then fixed.
 
-**My part:** I described the desired behaviour, chose free hosting on Vercel, set up the deployment and secrets, ran the Windows and live checks, and managed the repository.
-
-**Voice:** tried with a real microphone on the live site on 25 December. The browser's recognizer sometimes mishears words.
-
+ **Voice:** tried with a real microphone on the live site on 25 December. The browser's recognizer sometimes mishears words.
+ 
 Development history: [DEVLOG.md](DEVLOG.md). Food photo [credits](static/food/CREDITS.txt); fonts and licences are in [static/fonts](static/fonts).
