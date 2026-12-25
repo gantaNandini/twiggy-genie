@@ -209,14 +209,14 @@ The response is `{"token":"…"}`. Every request creates a new user. Select **St
 | cancel_order | Same input. Allowed in PLACED and ACCEPTED only. |
 | recent_orders | `{}` returns at most ten orders for this user |
 
-MCP Inspector CLI 2.20.0 passed strict discovery of all eleven tools and a local add, preview and place sequence over Streamable HTTP. The MCP SDK client in `smoke_mcp.py` exercises the actual HTTP protocol, including authorization, typed tool discovery, blocked writes, confirmation replay and cancellation. The web agent calls the SDK registry in process. Both routes share the checks in [commerce.py](commerce.py).
+MCP Inspector CLI 1.0.0 was run against the live server on 24 December 2026. It listed all eleven tools, and search, add, view, preview, place, track and cancel worked over Streamable HTTP. The MCP SDK client in `smoke_mcp.py` exercises the actual HTTP protocol, including authorization, typed tool discovery, blocked writes, confirmation replay and cancellation. The web agent calls the SDK registry in process. Both routes share the checks in [commerce.py](commerce.py).
 
 ## Features and boundaries
 
 - Sign-up, login, session revocation, profile editing and per-user carts and orders. Supported diets are veg, jain, eggetarian and nonveg. A stated budget is a hard cap. When an API caller omits the budget, the high-value check still applies.
 - Cuisine, vegetarian, rating, price, spice and ETA filters. Addresses accept optional coordinates. City-centre coordinates are the default. The dataset's seven allergen labels are the available evidence. Cross-contact is unknown.
 - Streaming web chat, expandable tool trace, cart editing, one-question clarification, separate approval, recent meals and live order events. The local language planner uses patterns and catalogue vocabulary. Unfamiliar phrasing, complex substitutions and combined requests can fail. The app supports repeating a single-line meal into an empty cart.
-- Some Hinglish expressions such as “teekha 300 se kam”, “do dosa” and “haan”, plus a time-based suggestion using Indian time. Voice dictation fills the composer for review. Spoken replies are optional. Speech depends on browser support, permission and a secure context. Microphone and audio hardware were not verified.
+- Some Hinglish expressions such as “teekha 300 se kam”, “do dosa” and “haan”, plus a time-based suggestion using Indian time. Voice dictation fills the composer for review. Spoken replies are optional. Speech depends on browser support, permission and a secure context. Recognition accuracy varies with the browser and microphone.
 - Group orders use a 15-minute link. Start a cart with a ₹1,500 budget and invite a friend from the cart. Open the link in a separate private browser session. Each guest account can add one selection after dietary filtering. The host must review the updated cart. Sign in or complete signup in the same tab to join before the invitation expires. The restaurant delivers to the host. Keep the link private.
 - All deliveries are simulated. See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram, transaction design and limitations.
 
@@ -261,7 +261,7 @@ Run `python tests/evals_browser.py http://127.0.0.1:3000` to exercise the dashbo
 | Mean chat latency per task | 271.6 ms |
 | P95 chat latency per task | 708.0 ms |
 | Model API spend | US$0 |
-| Automated tests | 152/152 |
+| Automated tests | 163/163 |
 | Additional MCP, REST and chat checks | 30/30 |
 
 [Per-case results](results.json) came from sequential HTTP requests on one local Linux worker with Python 3.10 and model search disabled. Latency varies with hardware. The 30 additional scenarios are project tests, separate from the contest's hidden tasks. The evaluator creates a fresh profile and sends only the request text to chat. It reads back carts and orders, checks catalogue labels, prices, city and open flags and rejects premature placement. For eligible previews it sends a second turn with explicit approval and verifies the purchased snapshot and empty cart. Wall time includes streamed chat responses and confirmation turns. Token creation and verification reads are excluded. Model spend excludes compute and hosting.
@@ -297,6 +297,8 @@ For the V6 checks, install Playwright separately with `python -m pip install pla
 
 **My part:** I supplied the brief and dataset and described how the app should behave. I chose free hosting on Vercel, set up the deployment, database and secrets, and decided what to push. I ran the local and live checks, including MCP Inspector and data persistence across redeploys. I tested the live site by voice and typing, and my recordings exposed two bugs (spoken cancel, and an earlier dish sticking to later searches) that were then fixed.
 
- **Voice:** tried with a real microphone on the live site on 25 December. The browser's recognizer sometimes mishears words.
+**Claude** helped with testing and bug fixes on 24 and 25 December 2026.
+
+**Voice:** tried with a real microphone on the live site on 25 December. The browser's recognizer sometimes mishears words.
  
 Development history: [DEVLOG.md](DEVLOG.md). Food photo [credits](static/food/CREDITS.txt); fonts and licences are in [static/fonts](static/fonts).
