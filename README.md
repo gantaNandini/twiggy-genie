@@ -26,7 +26,7 @@ curl -sS -X POST https://twiggy-genie-liard.vercel.app/api/eval/token \
 | M5 Guardrails in code | Done |
 | M6 Evals | Done, 35/40 (see Local results) |
 | G1 to G3 Trace, food memory, live tracking | Done |
-| Bonus: voice, Hinglish, group orders | Built. Voice not verified with a real microphone |
+| Bonus: voice, Hinglish, group orders | Built. Voice tried with a real microphone on the live site; it can mishear words |
 
 ## V8.1 · Menu search and alternatives
 
@@ -299,6 +299,6 @@ For the V6 checks, install Playwright separately with `python -m pip install pla
 
 **My part:** I described the desired behaviour, chose free hosting on Vercel, set up the deployment and secrets, ran the Windows and live checks, and managed the repository.
 
-**Not yet verified:** physical microphone recognition and speaker output.
+**Voice:** tried with a real microphone on the live site on 25 December. The browser's recognizer sometimes mishears words.
 
 Development history: [DEVLOG.md](DEVLOG.md). Food photo [credits](static/food/CREDITS.txt); fonts and licences are in [static/fonts](static/fonts).

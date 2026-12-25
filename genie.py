@@ -592,7 +592,16 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             "cart",
         }:
             return await preview()
-        if re.match(
+        # "cancel it" means the placed order only when nothing is waiting in the cart.
+        cancel = re.fullmatch(
+            r"(?:(?:can|could|will) (?:you|u) )?(?:please |pls )?cancel(?: (it|that|this))?"
+            r"(?: (?:the |my |this |that )?order)?(?: tg-[a-f0-9]+)?(?: please| pls)?[ ?.!]*",
+            text,
+        )
+        if cancel and cancel[1] and "order" not in text:
+            if (await call("view_cart"))["items"]:
+                cancel = None
+        if cancel or re.match(
             r"^(track\b|where (?:is|s|are) (?:my |the )?(?:food|order|delivery|rider)|status\b|cancel order|cancel my order)",
             text,
         ):
@@ -604,7 +613,7 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
             match = re.search(r"tg-[a-f0-9]+", text)
             oid = match[0].upper() if match else history[0]["order_id"]
             order = await call(
-                "cancel_order" if text.startswith("cancel") else "track_order",
+                "cancel_order" if cancel or text.startswith("cancel") else "track_order",
                 order_id=oid,
             )
             return reply(
