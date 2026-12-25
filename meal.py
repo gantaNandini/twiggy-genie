@@ -33,6 +33,35 @@ class Adjust(Schema):
     min_rating: float = Field(default=0, ge=0, le=5)
 
 
+def leaving(text, current, earlier):
+    """Whether the user turned down a dish, or asked for something new."""
+    said = text.replace("briyani", "biryani")
+    dishes = {(q or "").lower() for q in (current, earlier, "biryani") if q}
+    rejected = any(
+        re.search(
+            rf"\b(?:not|no|dont want|don t want|don['’]t want)\s+(?:a |the |any )?{re.escape(d)}\b",
+            said,
+        )
+        for d in dishes
+    )
+    moved_on = rejected or bool(
+        re.search(
+            r"\b(?:(?:something|anything) (?:spicy|mild|light|sweet|to eat)|(?:a|full) meal)\b",
+            said,
+        )
+    )
+    return rejected, moved_on
+
+
+def forget_dish(plan, prior, text):
+    """A model reply must not bring back a dish the user has moved on from."""
+    earlier = (prior["plan"].get("query") or "") if prior else ""
+    rejected, moved_on = leaving(text, plan["query"], earlier)
+    if rejected or (moved_on and plan["query"] == earlier and earlier not in text):
+        plan["query"] = ""
+    return plan
+
+
 def merge(plan, prior, text, snack, adjust):
     """Only user input can replace an explicit soft filter. Exclusions accumulate."""
     if adjust:
@@ -58,6 +87,9 @@ def merge(plan, prior, text, snack, adjust):
         before["exclude_allergens"] + plan["exclude_allergens"]
     )
     plan["diet"] = max([before["diet"], plan["diet"]], key=RANK.index)
+    rejected, moved_on = leaving(text, plan.get("query"), before.get("query"))
+    if rejected:
+        plan.update(query="", cuisine=None, restaurant=None)
     if (
         not plan["query"]
         and not plan["cuisine"]
@@ -68,7 +100,8 @@ def merge(plan, prior, text, snack, adjust):
         )
     ):
         for k in ("query", "cuisine", "restaurant"):
-            plan[k] = plan.get(k) or before.get(k)
+            if not (moved_on and k == "query") and not rejected:
+                plan[k] = plan.get(k) or before.get(k)
         snack = prior["snack"]
     if not re.search(
         r"\b(spicy|hot|teekha|teekhi|tikha|masaledar|mild|milder|medium|light|low spice|no spice|any spice)\b",

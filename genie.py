@@ -976,6 +976,8 @@ async def run(message, approval, emit, use_model=False, state=None, adjust=None)
         if suggestion:
             qty_user = plan["quantity"]
             plan = planner.restrict(plan, suggestion)
+            if not personal:
+                plan = meal.forget_dish(plan, prior, text)
             if re.search(
                 r"\b(only one|one serving|just one|for one|make it one|make it 1)\b",
                 text,
